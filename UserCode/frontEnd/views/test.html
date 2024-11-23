@@ -1,0 +1,12 @@
+{% extends "Template/layout.html" %} {% block content %}
+<h1>html test</h1>
+<a href="{{ url_for('img',path='/favicon.ico') }}">img</a>
+<br />
+<a href="/">img</a>
+<br />
+
+<form action="uploadfile/" method="post" enctype="multipart/form-data">
+    <input type="file" name="file" id="uploadfile" />
+    <input type="submit" value="uploadfile" />
+</form>
+{{ data[0].test }} {% endblock %}
