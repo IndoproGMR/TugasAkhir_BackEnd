@@ -106,23 +106,26 @@ app.add_middleware(
 
 # INFO add more Route
 
+from UserCode.routers import user_input
 
-from UserCode.routers import Demo_Database
-from UserCode.routers import Demo_Cache
-from UserCode.routers import Demo_FrontEnd
-from UserCode.routers import Demo_filesystem
+# from UserCode.routers import Demo_Database
+# from UserCode.routers import Demo_Cache
+# from UserCode.routers import Demo_FrontEnd
+# from UserCode.routers import Demo_filesystem
 
-from UserCode.routers import Demo
+# from UserCode.routers import Demo
 
 
 # INFO Route lokasi
 
+app.include_router(user_input.router)
+
 # app.include_router(test.router)
-app.include_router(Demo.router)
-app.include_router(Demo_Database.router)
-app.include_router(Demo_Cache.router)
-app.include_router(Demo_FrontEnd.router)
-app.include_router(Demo_filesystem.router)
+# app.include_router(Demo.router)
+# app.include_router(Demo_Database.router)
+# app.include_router(Demo_Cache.router)
+# app.include_router(Demo_FrontEnd.router)
+# app.include_router(Demo_filesystem.router)
 
 
 # INFO prosess time pada middleware

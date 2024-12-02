@@ -19,6 +19,7 @@ PyMySQL[rsa]
 redis
 slowapi
 httpx
+requests
 
 # vercel_blob
 # types-redis
