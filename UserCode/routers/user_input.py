@@ -5,11 +5,8 @@ from sqlalchemy.orm import Session
 from .baseRouter import *
 
 from UserCode.globalFunction import req_dataTokopedia
-
 from UserCode.modelsData.modelsSchemas import new_input
-
 from UserCode.modelsData.modelsTable import review_rating
-
 from UserCode.modelsData.modelsCRUD import dariUser
 
 review_rating.Base.metadata.create_all(bind=engine)
@@ -27,79 +24,89 @@ def new_link(dataInput: new_input.dariUser, db: Session = Depends(get_db)):
     data1 = dariUser.simpanCookieToken(db, dataInput.token)
     data2 = dariUser.simpanLinkTokopedia(db, dataInput.link, link_Hash)
 
-    # print(data1)
-    # print(data2)
-
     return {"message": [{"data1": data1}, {"data2": data2}], "link": link_Hash}
 
 
 @router.post("/local/cekIndex")
 def cekIndex_local(db: Session = Depends(get_db)):
-    data = dariUser.cekIndex(db)
+    try:
+        data = dariUser.cekIndex(db, 0)
+        # print(data)
+        if not data:
+            return {"message": "Tidak ada yang perlu di proses"}
+    except Exception as e:
+        LogProses(f"tidak dapat memproses cek Index: {e}")
+        return {"message": "tidak dapat memproses cek Index"}
 
-    if not data:
-        return {"message": "Tidak ada yang perlu di proses"}
+    try:
+        dataProduk = req_dataTokopedia.requests_indexBarang(data.produk_link)
+        # print(dataProduk)
+    except Exception as e:
+        LogProses(f"tidak dapat memproses req ke tokopedia: {e}")
+        return {"message": "tidak dapat memproses req ke tokopedia"}
 
-    # id_produk, id_toko, produk_name, produk_toko, produk_harga, response = (
-    # req_dataTokopedia.requests_indexBarang(data.produk_link)
-    # )
+    try:
+        data2 = dariUser.simpanIndex(db, data.link_akses, dataProduk)
+        # print(data2)
+    except Exception as e:
+        LogProses(f"tidak dapat memproses req ke tokopedia: {e}")
+        return {"message": "tidak dapat memproses req ke tokopedia"}
+    return {"message": "berhasil menyimpan index"}
 
-    datastep1 = new_input.inToIndexTable
-
-    datastep1.id_produk = "123"
-    datastep1.id_toko = "456"
-    datastep1.produk_harga = 10000
-    datastep1.produk_name = "asd"
-    datastep1.produk_toko = "qwe"
-
-    # data2 = dariUser.simpanIndex(db, data.link_akses, datastep1)
-
-    # print(data.id)
-    return {"message": data}
+    # return {"data": data, "dataProduk": dataProduk, "data2": data2}
 
 
 @router.post("/local/cekTopic")
 def cekTopic_local(db: Session = Depends(get_db)):
+    try:
+        data = dariUser.cekIndex(db, 1)
+        if not data:
+            return {"message": "tidak ada topic yang harus di cek"}
+    except Exception as e:
+        LogProses(f"gagal men cek Index: {e}")
+        return {"message": "gagal men cek Index"}
 
-    return {"message": "hello world"}
+    try:
+        dataTopic = req_dataTokopedia.requests_RatingNTopics(data.produk_id)
+
+        # debugProses(dataTopic)
+
+    except Exception as e:
+        LogProses(f"gagal mendapatkan topic:{e}")
+
+    try:
+        result = dariUser.simpanTopic(db, data.produk_id, dataTopic)
+        result2 = dariUser.updateIndex_Step2(db, data.produk_id, dataTopic)
+
+        return {"message": "berhasil menyimpan topic"}
+    except Exception as e:
+        LogProses(f"Gagal menyimpan topic: {e}")
+        return {"message": "gagal menyimpan topic"}
 
 
 @router.post("/local/cekReview")
 def cekReview_local(db: Session = Depends(get_db)):
+    try:
+        data = dariUser.cekIndex(db, 2)
+        if not data:
+            return {"message": "tidak ada topic yang harus di cek"}
+    except Exception as e:
+        LogProses(f"gagal men cek Index: {e}")
+        return {"message": "gagal men cek Index"}
+
+    try:
+        dataReview = req_dataTokopedia.requests_ReviewBarang(
+            data.produk_id, data.totalReview
+        )
+
+        # debugProses(f"dataReview {dataReview}")
+    except Exception as e:
+        LogProses(f"gagal mendapatkan review:{e}")
+
+    try:
+        result = dariUser.simpanReviewBarang(db, dataReview)
+        result2 = dariUser.updateIndex_Step3(db, data.produk_id)
+    except Exception as e:
+        raise e
 
     return {"message": "hello world"}
-
-
-@router.get("/test/reqIndex")
-async def test_reqIndex(link: str):
-    id_produk, id_toko, produk_name, produk_toko, produk_harga, response = (
-        req_dataTokopedia.requests_indexBarang(link)
-    )
-
-    aaaa = f"""
-id_produk:{id_produk}
-id_toko: {id_toko}
-produk_name: {produk_name}
-produk_toko: {produk_toko}
-produk_harga: {produk_harga}
-
-response: {response.json()}
-"""
-
-    print(aaaa)
-
-    return {"message": response.json()}
-
-
-@router.post("/test/reqTopic")
-async def test_reqTopic(produkID: str):
-    data = req_dataTokopedia.requests_RatingNTopics(produkID).json()
-    print(data)
-    return {"message": data}
-
-
-@router.post("/test/reqReview")
-async def test_reqReview(produkID: str):
-    data = req_dataTokopedia.requests_ReviewBarang(produkID, 50).json()
-    print(data)
-    return {"message": data}

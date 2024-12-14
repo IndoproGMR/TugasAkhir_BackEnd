@@ -1,3 +1,7 @@
+from typing import List
+from sqlalchemy import and_
+
+from APP.config.log import debugProses
 from .baseCrud import *
 
 from UserCode.modelsData.modelsTable import review_rating
@@ -5,6 +9,15 @@ from UserCode.modelsData.modelsSchemas import new_input
 
 
 def simpanCookieToken(db: Session, cookieToken: str):
+    dataCookie = (
+        db.query(review_rating.cookieToken_table)
+        .filter(review_rating.cookieToken_table.base64Cookie == cookieToken)
+        .first()
+    )
+
+    if dataCookie:
+        return "sudah ada"
+
     dataCookie = review_rating.cookieToken_table(base64Cookie=cookieToken)
     db.add(dataCookie)
     db.commit()
@@ -15,7 +28,6 @@ def simpanCookieToken(db: Session, cookieToken: str):
 def simpanLinkTokopedia(db: Session, link: str, link_hash: str):
     linkDB = (
         db.query(review_rating.index_review_table)
-        .with_for_update()
         .filter(review_rating.index_review_table.link_akses == link_hash)
         .first()
     )
@@ -54,12 +66,156 @@ def simpanIndex(db: Session, link_hash: str, dataIndex: new_input.inToIndexTable
         return "berhasil di simpan"
 
 
-def cekIndex(db: Session):
+def cekIndex(db: Session, status_flag: int):
     data = (
         db.query(review_rating.index_review_table)
-        .filter(review_rating.index_review_table.produk_status == 0)
+        .filter(review_rating.index_review_table.produk_status == status_flag)
         .with_for_update()
         .order_by(review_rating.index_review_table.req_create.asc())
         .first()
     )
     return data
+
+
+def simpanTopic(db: Session, id_produk: str, dataTopic: new_input.inToTopicTable):
+    # debugProses(dataTopic)
+
+    # return ""
+
+    existing_topic = (
+        db.query(review_rating.topic_table)
+        .filter(review_rating.topic_table.produk_id == id_produk)
+        .with_for_update()
+        .first()
+    )
+
+    if existing_topic:
+        # Update data yang ada
+        existing_topic.produk_rating = dataTopic.produk_rating
+        existing_topic.totalRating_valid = dataTopic.totalRating_valid
+        existing_topic.totalRating_full = dataTopic.totalRating_full
+        existing_topic.ratingRate = dataTopic.ratingRate
+        existing_topic.topic_Barang = dataTopic.topic_Barang
+        # debugProses(existing_topic)
+    else:
+        # Tambahkan data baru
+        new_topic = review_rating.topic_table(
+            produk_id=id_produk,
+            produk_rating=dataTopic.produk_rating,
+            totalRating_valid=dataTopic.totalRating_valid,
+            totalRating_full=dataTopic.totalRating_full,
+            ratingRate=dataTopic.ratingRate,
+            topic_Barang=dataTopic.topic_Barang,
+        )
+        # debugProses(new_topic.ratingRate)
+        db.add(new_topic)
+    try:
+        db.commit()
+
+        return "Berhasil menyimpan topic"
+        # pass
+    except Exception as e:
+        raise e
+    # db.commit()
+
+    return "gagal menyimpan data"
+
+
+def updateIndex_Step2(db: Session, id_produk: str, dataIndex: new_input.inToTopicTable):
+    dataID = (
+        db.query(review_rating.index_review_table)
+        .with_for_update()
+        .filter(
+            and_(
+                review_rating.index_review_table.produk_id == id_produk,
+                review_rating.index_review_table.produk_status == 1,
+            )
+        )
+        .one()
+    )
+
+    if dataID:
+        dataID.produk_rating = dataIndex.produk_rating
+        dataID.totalReview = dataIndex.totalRating_valid
+        dataID.produk_status = 2
+        db.commit()
+        db.refresh(dataID)
+
+        return "berhasil update index"
+    return "tidak ada index yang harus di update"
+
+
+def simpanReviewBarang(db: Session, reviews: List[new_input.inToReviewTable]):
+    # debugProses(reviews)
+    for review in reviews:
+        # debugProses(review.review_rating)
+        existing_review = (
+            db.query(review_rating.review_table)
+            .filter(review_rating.review_table.review_id == review.review_id)
+            .first()
+        )
+
+        if existing_review:
+            # Update data review jika sudah ada
+            existing_review.review_msg = review.review_msg
+            existing_review.review_response = review.review_response
+            existing_review.review_rating = review.review_rating
+            existing_review.review_badRating = review.review_badRating
+            existing_review.review_totalLike = review.review_totalLike
+            existing_review.review_hasImgVid = review.review_hasImgVid
+            existing_review.review_variantName = review.review_variantName
+            existing_review.user_isAnon = review.user_isAnon
+            existing_review.user_stat_id = review.user_stat_id
+            existing_review.user_stat_totalFullReview = review.user_stat_totalFullReview
+            existing_review.user_stat_totalLike = review.user_stat_totalLike
+            existing_review.review_create = review.review_create
+        else:
+            # Tambahkan data review baru
+            new_review = review_rating.review_table(
+                produk_id=review.produk_id,
+                review_id=review.review_id,
+                review_msg=review.review_msg,
+                review_response=review.review_response,
+                review_rating=review.review_rating,
+                review_badRating=review.review_badRating,
+                review_totalLike=review.review_totalLike,
+                review_hasImgVid=review.review_hasImgVid,
+                review_variantName=review.review_variantName,
+                user_isAnon=review.user_isAnon,
+                user_stat_id=review.user_stat_id,
+                user_stat_totalFullReview=review.user_stat_totalFullReview,
+                user_stat_totalLike=review.user_stat_totalLike,
+                review_create=review.review_create,
+            )
+            # debugProses(new_review.review_id)
+            db.add(new_review)
+    try:
+        db.commit()
+
+        return "Berhasil menyimpan semua review"
+    except Exception as e:
+        raise e
+        return "gagal menyimpan semua review"
+    # db.commit()
+
+
+def updateIndex_Step3(db: Session, id_produk: str):
+    dataID = (
+        db.query(review_rating.index_review_table)
+        .with_for_update()
+        .filter(
+            and_(
+                review_rating.index_review_table.produk_id == id_produk,
+                review_rating.index_review_table.produk_status == 2,
+            )
+        )
+        .one()
+    )
+
+    if dataID:
+        dataID.produk_status = 3
+        db.commit()
+        db.refresh(dataID)
+
+        return "berhasil update index"
+    return "tidak ada index yang harus di update"

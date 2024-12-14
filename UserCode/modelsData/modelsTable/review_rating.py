@@ -21,10 +21,11 @@ class index_review_table(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
 
     link_akses = Column(Text, index=True)
+    # link_akses = Column(String(64), index=True)
 
     # user mengirim link dari tokopedia
     produk_link = Column(Text, index=True)
-    produk_hash = Column(String(64), index=True)
+    # produk_hash = Column(String(64), index=True)
 
     # produk informasi dari req ke tokopedia
     produk_id = Column(String(255), nullable=True, index=True)
@@ -67,7 +68,7 @@ class review_table(Base):
     user_stat_totalFullReview = Column(Integer, nullable=True)
     user_stat_totalLike = Column(Integer, nullable=True)
 
-    review_create = Column(DateTime, index=True)
+    review_create = Column(Integer, index=True)
 
 
 class topic_table(Base):
@@ -84,20 +85,9 @@ class topic_table(Base):
     totalRating_valid = Column(Integer)
     totalRating_full = Column(Integer)
 
-    topic_kualitasBarang_rating = Column(Double)
-    topic_kualitasBarang_count = Column(Integer)
+    ratingRate = Column(Text)
 
-    topic_sesuiDeskripsi_rating = Column(Double)
-    topic_sesuiDeskripsi_count = Column(Integer)
-
-    topic_kemasanProduk_rating = Column(Double)
-    topic_kemasanProduk_count = Column(Integer)
-
-    topic_pelayananPenjual_rating = Column(Double)
-    topic_pelayananPenjual_count = Column(Integer)
-
-    topic_hargaBarang_rating = Column(Double)
-    topic_hargaBarang_count = Column(Integer)
+    topic_Barang = Column(Text)
 
     req_create = Column(DateTime, server_default=func.now())
     req_update = Column(DateTime, onupdate=func.now())
