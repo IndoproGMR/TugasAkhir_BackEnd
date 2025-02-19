@@ -1,45 +1,94 @@
-{% extends "Template/layout.html" %}
-{% block content %}
-<a href=""></a>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keputusan Berdasarkan Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md py-4">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-indigo-600">ReviewDecision</a>
+            <div>
+                <a href="#komplain" class="text-gray-600 hover:text-indigo-600 mx-2">Email Komplain</a>
+                <a href="#cara-kerja" class="text-gray-600 hover:text-indigo-600 mx-2">Cara Kerja</a>
+                <a href="#produk-terindeks" class="text-gray-600 hover:text-indigo-600 mx-2">Total Terindeks</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-indigo-600 text-white py-20">
+        <div class="container mx-auto text-center">
+            <h1 class="text-4xl font-bold">Buat Keputusan Cerdas dengan Analisis Review</h1>
+            <p class="mt-4 text-lg">Analisis review produk dari Tokopedia dan putuskan dengan percaya diri.</p>
+            <a href="#cara-kerja" class="mt-6 inline-block bg-white text-indigo-600 font-bold py-3 px-6 rounded-lg hover:bg-gray-200">Pelajari Lebih Lanjut</a>
+        </div>
+    </section>
+
+    <!-- Total Barang Terindeks Section -->
+    <section id="produk-terindeks" class="py-16 bg-gray-100">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold text-gray-800">Total Barang Terindeks</h2>
+            <div class="mt-8">
+                <div class="bg-white shadow-md rounded-lg p-6">
+                    <h3 class="text-4xl font-bold text-indigo-600" id="jumlah-produk">0</h3>
+                    <p class="mt-4 text-gray-600">Produk yang saat ini terindeks dalam database kami.</p>
+                    <a href="#" class="mt-4 inline-block bg-indigo-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-indigo-700">Lihat Semua Produk</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cara Kerja Section -->
+    <section id="cara-kerja" class="py-16">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold text-gray-800">Cara Kerja</h2>
+            <div class="mt-8">
+                <div class="bg-white shadow-md rounded-lg p-6">
+                    <img src="diagram-placeholder.png" alt="Diagram Proses" class="mx-auto">
+                    <p class="mt-4 text-gray-600">Masukkan link produk Tokopedia, dan sistem kami akan menganalisis review untuk memberikan wawasan yang dapat diandalkan.</p>
+                    <a href="#" class="mt-4 inline-block bg-indigo-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-indigo-700">Submit Link Tokopedia</a>
+                </div>
+            </div>
+        </div>
+    </section>
 
 
-<h1>Index Page</h1>
-<br>
-<a href="">{{ data.RanCode }}</a>
-<br>
-<a href="{{ url_for('img',path='/favicon.ico') }}">img</a>
-<br>
-{{ url_for('img',path='/asd.img') }}
-<br>
-<br>
 
-<img src="http://127.0.0.1:8000/readFile" alt="">
-
-<br>
-<br>
-<button onclick="runfet()" >Set Cache</button>
-<br>
-<button onclick="GetCache()">Get Cache</button>
-
-<p>respond dari server: <span id="respondDariServer">None</span></p>
-
-<script src="{{ url_for('js',path='/testa.js') }}"></script>
-<script src="{{ url_for('js',path='/API_lib.js') }}"></script>
-
-<script>
-  const api_facthe = new API_lib("http://127.0.0.1:8000/cache")
-
-  async function runfet(){
-    SetText("mengambil data")
-    let data = await api_facthe.get("createDataCache")
-    SetText(data.message)
+    <!-- Email Komplain Section -->
+    <section id="komplain" class="py-16 bg-gray-100">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold text-gray-800">Email Komplain</h2>
+            <p class="mt-4 text-gray-600">Pemilik toko dapat mengajukan permintaan untuk menghapus produk mereka dari indeks kami.</p>
+            <form action="#" method="POST" class="mt-8 max-w-lg mx-auto">
+                <input type="text" name="nama" placeholder="Nama Anda" class="w-full p-4 mb-4 border rounded-lg">
+                <input type="email" name="email" placeholder="Email Anda" class="w-full p-4 mb-4 border rounded-lg">
+                <textarea name="pesan" rows="4" placeholder="Pesan Anda" class="w-full p-4 mb-4 border rounded-lg"></textarea>
+                <button type="submit" class="bg-indigo-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-indigo-700">Kirim Komplain</button>
+            </form>
+        </div>
+    </section>
 
 
-    console.log(data.message);
-  }
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6">
+        <div class="container mx-auto text-center">
+            <p>&copy; 2024 ReviewDecision. Hak cipta dilindungi undang-undang.</p>
+        </div>
+    </footer>
 
-</script>
-
-{% endblock %}
-
-
+    <script>
+        // Contoh panggilan API untuk mendapatkan jumlah produk terindeks
+        fetch('/api/total-indexed-products')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('jumlah-produk').textContent = data.total;
+            })
+            .catch(error => console.error('Error fetching product count:', error));
+    </script>
+</body>
+</html>

@@ -13,6 +13,8 @@ class inToIndexTable(BaseModel):
     id_produk: str
     id_toko: str
 
+    thumbnail: str
+
     produk_name: str
     produk_toko: str
     produk_harga: int

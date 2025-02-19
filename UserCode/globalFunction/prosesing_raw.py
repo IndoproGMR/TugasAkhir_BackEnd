@@ -5,7 +5,10 @@ from UserCode.modelsData.modelsSchemas import new_input
 
 
 def IndexReq(response):
+    debugProses(str(response))
+    # print("test")
     productInfo = response[0]["data"]["productrevGetMiniProductInfo"]
+    # print(productInfo)
 
     id_produk = productInfo["product"]["id"]
     id_toko = productInfo["shop"]["id"]
@@ -14,6 +17,22 @@ def IndexReq(response):
     produk_toko = productInfo["shop"]["name"]
 
     produk_harga = productInfo["product"]["originalPrice"]
+
+    thumbnail = productInfo["product"]["thumbnailURL"]
+
+    # debugProses(
+    #     str(
+    #         f"""
+    #         data yang di proses
+    #             {id_produk}
+    #             {id_toko}
+    #             {produk_name}
+    #             {produk_toko}
+    #             {produk_harga}
+    #             {thumbnail}
+    #     """
+    #     )
+    # )
 
     if productInfo["campaign"]["isActive"]:
         produk_harga = productInfo["campaign"]["discountedPrice"]
@@ -25,6 +44,7 @@ def IndexReq(response):
     dataReturn.produk_name = produk_name
     dataReturn.produk_toko = produk_toko
     dataReturn.produk_harga = produk_harga
+    dataReturn.thumbnail = thumbnail
 
     return dataReturn
 
@@ -51,6 +71,19 @@ def RatingNTopicsReq(response):
         for topic in data_topics
     ]
 
+    debugProses(
+        str(
+            f"""
+        data_topics
+                {response}
+                {data_rating}
+                {data_topics}
+                {ratingRate}
+                {topic_Barang}
+        """
+        )
+    )
+
     # Konversi data ke dalam bentuk schema
     return new_input.inToTopicTable(
         produk_rating=float(data_rating["ratingScore"]),
@@ -61,7 +94,8 @@ def RatingNTopicsReq(response):
     )
 
 
-def ReviewBarangReq(response):
+def ReviewBarangReq(response, id_produk):
+    # debugProses(str(response))
     response = json.dumps(response)
 
     # response = dummy_review()
@@ -71,6 +105,7 @@ def ReviewBarangReq(response):
 
     # Ekstrak data review
     reviews = response[0]["data"]["productrevGetProductReviewList"]["list"]
+    # debugProses(str(reviews))
 
     # Map data review ke dalam format schema
     result = []

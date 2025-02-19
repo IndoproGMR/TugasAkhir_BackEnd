@@ -59,6 +59,7 @@ def simpanIndex(db: Session, link_hash: str, dataIndex: new_input.inToIndexTable
 
         linkDB.produk_harga = dataIndex.produk_harga
         linkDB.produk_status = 1
+        linkDB.thumbnail = dataIndex.thumbnail
 
         db.commit()
         db.refresh(linkDB)
@@ -214,6 +215,82 @@ def updateIndex_Step3(db: Session, id_produk: str):
 
     if dataID:
         dataID.produk_status = 3
+        db.commit()
+        db.refresh(dataID)
+
+        return "berhasil update index"
+    return "tidak ada index yang harus di update"
+
+
+def simpanReviewBarang_temp(db: Session, reviews: List[new_input.inToReviewTable]):
+    # debugProses(reviews)
+    for review in reviews:
+        # debugProses(review.review_rating)
+        existing_review = (
+            db.query(review_rating.tamp_review_table)
+            .filter(review_rating.tamp_review_table.review_id == review.review_id)
+            .first()
+        )
+
+        if existing_review:
+            # Update data review jika sudah ada
+            existing_review.review_msg = review.review_msg
+            existing_review.review_response = review.review_response
+            existing_review.review_rating = review.review_rating
+            existing_review.review_badRating = review.review_badRating
+            existing_review.review_totalLike = review.review_totalLike
+            existing_review.review_hasImgVid = review.review_hasImgVid
+            existing_review.review_variantName = review.review_variantName
+            existing_review.user_isAnon = review.user_isAnon
+            existing_review.user_stat_id = review.user_stat_id
+            existing_review.user_stat_totalFullReview = review.user_stat_totalFullReview
+            existing_review.user_stat_totalLike = review.user_stat_totalLike
+            existing_review.review_create = review.review_create
+        else:
+            # Tambahkan data review baru
+            new_review = review_rating.tamp_review_table(
+                produk_id=review.produk_id,
+                review_id=review.review_id,
+                review_msg=review.review_msg,
+                review_response=review.review_response,
+                review_rating=review.review_rating,
+                review_badRating=review.review_badRating,
+                review_totalLike=review.review_totalLike,
+                review_hasImgVid=review.review_hasImgVid,
+                review_variantName=review.review_variantName,
+                user_isAnon=review.user_isAnon,
+                user_stat_id=review.user_stat_id,
+                user_stat_totalFullReview=review.user_stat_totalFullReview,
+                user_stat_totalLike=review.user_stat_totalLike,
+                review_create=review.review_create,
+            )
+            # debugProses(new_review.review_id)
+            db.add(new_review)
+    try:
+        db.commit()
+
+        return "Berhasil menyimpan semua review"
+    except Exception as e:
+        raise e
+        return "gagal menyimpan semua review"
+    # db.commit()
+
+
+def updateIndex_Step4(db: Session, id_produk: str):
+    dataID = (
+        db.query(review_rating.index_review_table)
+        .with_for_update()
+        .filter(
+            and_(
+                review_rating.index_review_table.produk_id == id_produk,
+                review_rating.index_review_table.produk_status == 3,
+            )
+        )
+        .one()
+    )
+
+    if dataID:
+        dataID.produk_status = 4
         db.commit()
         db.refresh(dataID)
 

@@ -1,4 +1,3 @@
-from operator import index
 from sqlalchemy import (
     BigInteger,
     Boolean,
@@ -23,6 +22,7 @@ class index_review_table(Base):
     link_akses = Column(Text, index=True)
     # link_akses = Column(String(64), index=True)
 
+    thumbnail = Column(Text)
     # user mengirim link dari tokopedia
     produk_link = Column(Text, index=True)
     # produk_hash = Column(String(64), index=True)
@@ -69,6 +69,34 @@ class review_table(Base):
     user_stat_totalLike = Column(Integer, nullable=True)
 
     review_create = Column(Integer, index=True)
+
+
+class tamp_review_table(Base):
+    __tablename__ = "per_review_tamp"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+
+    produk_id = Column(String(255))
+    review_id = Column(Text)
+
+    # Text review
+    review_msg = Column(Text, nullable=True)
+    review_response = Column(Text, nullable=True)
+
+    review_rating = Column(Double)
+    review_badRating = Column(Text)
+    review_totalLike = Column(Integer)
+    review_hasImgVid = Column(Boolean, default=False)
+    review_variantName = Column(Text, nullable=True)
+
+    user_isAnon = Column(Boolean, default=True, index=True)
+    user_stat_id = Column(String(255), nullable=True)
+    user_stat_totalFullReview = Column(Integer, nullable=True)
+    user_stat_totalLike = Column(Integer, nullable=True)
+
+    review_create = Column(Integer, index=True)
+
+
 
 
 class topic_table(Base):

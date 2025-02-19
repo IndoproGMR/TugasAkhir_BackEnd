@@ -84,7 +84,7 @@ def cekTopic_local(db: Session = Depends(get_db)):
         return {"message": "gagal menyimpan topic"}
 
 
-@router.post("/local/cekReview")
+@router.post("/local/cekReview_123")
 def cekReview_local(db: Session = Depends(get_db)):
     try:
         data = dariUser.cekIndex(db, 2)
@@ -106,7 +106,43 @@ def cekReview_local(db: Session = Depends(get_db)):
     try:
         result = dariUser.simpanReviewBarang(db, dataReview)
         result2 = dariUser.updateIndex_Step3(db, data.produk_id)
+
+        return {"message": "berhasil menyimpan semua review"}
     except Exception as e:
-        raise e
+        LogProses(f"gagal menyimpan review: {e}")
+        return {"message": "gagal menyimpan review"}
+
+
+@router.post("/local/cekReview_45")
+def cekReview_local_45(db: Session = Depends(get_db)):
+    try:
+        data = dariUser.cekIndex(db, 3)
+        if not data:
+            return {"message": "tidak ada topic yang harus di cek"}
+    except Exception as e:
+        LogProses(f"gagal men cek Index: {e}")
+        return {"message": "gagal men cek Index"}
+
+    try:
+        dataReview = req_dataTokopedia.requests_ReviewBarang_temp(
+            data.produk_id, data.totalReview
+        )
+
+        # debugProses(f"dataReview {dataReview}")
+    except Exception as e:
+        LogProses(f"gagal mendapatkan review:{e}")
+
+    try:
+        result = dariUser.simpanReviewBarang_temp(db, dataReview)
+        result2 = dariUser.updateIndex_Step4(db, data.produk_id)
+
+        return {"message": "berhasil menyimpan semua review"}
+    except Exception as e:
+        LogProses(f"gagal menyimpan review: {e}")
+        return {"message": "gagal menyimpan review"}
+
+
+@router.get("/local/prosesReview")
+def prosesReview():
 
     return {"message": "hello world"}

@@ -106,7 +106,7 @@ app.add_middleware(
 
 # INFO add more Route
 
-from UserCode.routers import user_input
+from UserCode.routers import user_input, userViewWeb,testReq
 
 # from UserCode.routers import Demo_Database
 # from UserCode.routers import Demo_Cache
@@ -115,10 +115,11 @@ from UserCode.routers import user_input
 
 # from UserCode.routers import Demo
 
-
 # INFO Route lokasi
 
 app.include_router(user_input.router)
+app.include_router(userViewWeb.router)
+app.include_router(testReq.router)
 
 # app.include_router(test.router)
 # app.include_router(Demo.router)
