@@ -6,7 +6,7 @@ from fastapi.templating import Jinja2Templates
 
 from APP.config.dotenvfile import GetEnv
 
-dirTamplate = GetEnv("File_view_template", "userCode/frontEnd/").str()
+dirTamplate = GetEnv("File_view_template", "UserCode/frontEnd/").str()
 
 template = Jinja2Templates(directory=dirTamplate)
 
