@@ -30,4 +30,5 @@ def create():
 
     else:
         # raise ValueError(f"Invalid cache type: {cache_type}")
-        raise LogProses(f"Invalid cache type: {cache_type}")
+        LogProses(f"Invalid cache type: {cache_type}")
+        raise ValueError(f"Invalid Cache type: {cache_type}")

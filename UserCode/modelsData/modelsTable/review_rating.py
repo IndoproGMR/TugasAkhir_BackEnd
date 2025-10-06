@@ -43,6 +43,7 @@ class index_review_table(Base):
     totalReview = Column(Integer, default=0)
     produk_status = Column(SmallInteger, default=0)
     rekomendasi_text = Column(Text, default="Belum Siap")
+    produk_kredibilitas = Column(String(255), default="0")
 
 
 class review_table(Base):
@@ -64,11 +65,19 @@ class review_table(Base):
     review_variantName = Column(Text, nullable=True)
 
     user_isAnon = Column(Boolean, default=True, index=True)
+    user_fullName = Column(Text, nullable=True)
     user_stat_id = Column(String(255), nullable=True)
     user_stat_totalFullReview = Column(Integer, nullable=True)
     user_stat_totalLike = Column(Integer, nullable=True)
 
     review_create = Column(Integer, index=True)
+
+    # prossing review
+    review_tergatagorikan = Column(String(5), default="Z_Z_0")
+    review_msg_steaming = Column(Text, nullable=True)
+    review_kredibilitas = Column(Integer, default=0)
+    review_status = Column(Integer, default=0)
+    review_isSteamingValid = Column(Integer, default=0)
 
 
 class tamp_review_table(Base):
@@ -90,13 +99,12 @@ class tamp_review_table(Base):
     review_variantName = Column(Text, nullable=True)
 
     user_isAnon = Column(Boolean, default=True, index=True)
+    user_fullName = Column(Text, nullable=True)
     user_stat_id = Column(String(255), nullable=True)
     user_stat_totalFullReview = Column(Integer, nullable=True)
     user_stat_totalLike = Column(Integer, nullable=True)
 
     review_create = Column(Integer, index=True)
-
-
 
 
 class topic_table(Base):

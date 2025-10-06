@@ -14,4 +14,4 @@ async def index(request: Request):
 
 @router.get("/nodeEditor", response_class=HTMLResponse)
 async def method_html(request: Request):
-    return view(request, "nodeEditor.html")
+    return view(request, "NodeEditor4.html")

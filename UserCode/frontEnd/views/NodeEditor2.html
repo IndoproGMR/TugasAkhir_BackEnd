@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Node Editor</title>
+<link
+        rel="shortcut icon"
+        href="{{ url_for('img',path='/favicon.ico') }}"
+        type="image/x-icon"
+    />
+<link rel="stylesheet" href="{{ url_for('css',path='/testcss.css') }}" />
+
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+        #canvas {
+            border: 1px solid #ccc;
+        }
+        #controls {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: white;
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+        #jsonPreview {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            width: 400px;
+            height: 95vh;
+            background: white;
+            border: 1px solid #ccc;
+        }
+        #controls select {
+            margin: 5px 0;
+            padding: 5px;
+            width: 200px;
+        }
+        button{
+    margin: 5px 0;
+    padding: 5px;
+}
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div id="controls">
+        <label>$$LIMITWORD$$: <input type="number" id="limitWord" value="5"></label><br>
+        <select id="categorySelect">
+            <option value="">Pilih Kategori</option>
+        </select>
+        <button onclick="loadCategory()">Load Node</button>
+        <button onclick="saveConfig()">Save Draf</button>
+        <button onclick="exportJSON()">Export To Production</button>
+        <button onclick="downloadSemuaData()">Download File</button>
+    </div>
+    <textarea id="jsonPreview" readonly></textarea>
+
+    <script src="{{ url_for('js',path='/NodeEditor.js') }}"></script>
+</body>
+</html>

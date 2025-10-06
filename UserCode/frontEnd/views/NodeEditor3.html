@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Node Editor</title>
+    <link
+      rel="shortcut icon"
+      href="{{ url_for('img',path='/favicon.ico') }}"
+      type="image/x-icon"
+    />
+    <link rel="stylesheet" href="{{ url_for('css',path='/NodeEditor.css') }}" />
+
+
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+    <div id="controls">
+      <label>$$LIMITWORD$$: <input type="number" id="limitWord" value="5"></label><br>
+      <select id="categorySelect">
+        <option value="">Pilih Kategori</option>
+      </select>
+      <button class="tombol load" onclick="loadCategory()">Load Node</button>
+
+      <br>
+      <button class="tombol downloadfile" onclick="downloadCompiledFile()">downloadCompiledFile</button>
+      <button class="tombol downloadfile" onclick="downloadRawFile()">downloadRawFile</button>
+
+      <br>
+      <button class="tombol simpan" onclick="saveConfig()">Save Draf</button>
+      <button class="tombol simpan" onclick="exportJSON()">Export To Production</button>
+
+    </div>
+    <textarea id="jsonPreview" readonly></textarea>
+
+    <script src="{{ url_for('js',path='/NodeEditor.js') }}"></script>
+    <script src="{{ url_for('js',path='/setDarkMode.js') }}"></script>
+
+  </body>
+</html>

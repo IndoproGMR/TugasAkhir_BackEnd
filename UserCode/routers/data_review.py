@@ -1,0 +1,93 @@
+from fastapi import Depends
+import requests
+from sqlalchemy.orm import Session
+
+from UserCode.routers.prosesing_text import ProsesWDM
+from .baseRouter import *
+from UserCode.modelsData.modelsCRUD import review_Prosesing, stat_crud
+from UserCode.modelsData.modelsSchemas import stat_review
+from UserCode.modelsData.modelsSchemas.stat_review import (
+    validasi_Review,
+    validasi_Produk,
+)
+
+router = APIRouter(
+    prefix="/api/v1/reviews",
+    tags=["Review"],
+)
+
+
+@router.get("/latest/{banyakData}")
+def reviewTerbaru(banyakData: int, db: Session = Depends(get_db)):
+    data = stat_crud.latest_reviews(db, banyakData)
+
+    result = []
+    for item in data:
+        # debugProses(f"data Item: {item.link_akses}")
+        review = stat_review.produk_componnet(
+            link_akses=str(item.link_akses),
+            thumbnail="http://localhost:8000/asset/img/test_img.png",
+            # thumbnail=item.thumbnail or "http://localhost:8000/asset/img/test_img.png",
+            produk_link=item.produk_link or "sedang dalam proses",
+            produk_name=item.produk_name or "sedang dalam proses",
+            produk_harga=(
+                str(item.produk_harga)
+                if item.produk_harga is not None
+                else "belum siap"
+            ),
+            rekomendasi_text=item.rekomendasi_text or "Z_Z_0",
+            req_update=str(item.req_update),
+            produk_rating=str(item.produk_rating),
+        )
+        result.append(review)
+
+    # debugProses(data)
+    return {"data": result}
+
+
+@router.get("/perProduk/{banyakData}")
+def reviewPerProduk(banyakData: int, db: Session = Depends(get_db)):
+    data = review_Prosesing.semuaReviewPerProduk(db, banyakData)
+    # print(banyakData)
+    return {"data": data}
+
+
+@router.post("/validasi/review")
+def validasireview(dataInput: validasi_Review, db: Session = Depends(get_db)):
+    # debugProses(str(dataInput))
+
+    # debugProses(int(dataInput.isSteamingValid))
+    # return
+    try:
+        review_Prosesing.update_validasiReview(db, dataInput)
+        return {"status": 1}
+        # data = ""
+        # raise HTTPException(status_code=404, detail={"status": 0})
+    except Exception as e:
+        debugProses(str(e))
+        raise HTTPException(status_code=404, detail={"status": 0})
+
+    return {"message": "hello world"}
+
+
+@router.post("/validasi/produk")
+async def validasiproduk(dataInput: validasi_Produk, db: Session = Depends(get_db)):
+    debugProses(str(dataInput))
+
+    try:
+        review_Prosesing.update_validasiProduk(db, dataInput)
+
+        # response = requests.post(
+        #     f"http://localhost:8000/admin/local/prosesing/Proses_WDM/2", timeout=10
+        # )
+        # response.raise_for_status()
+
+        await ProsesWDM(2,db)
+
+        return {"status": 1}
+    except Exception as e:
+        debugProses(str(e))
+        return {"status": 0}
+        raise HTTPException(status_code=404, detail={"status": 0})
+
+    return {"message": "hello world"}

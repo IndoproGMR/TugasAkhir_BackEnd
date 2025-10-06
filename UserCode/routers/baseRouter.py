@@ -42,6 +42,9 @@ from APP.config.manager import cachemanager
 
 cache_manager = cachemanager.create()
 
+# cache_manager.add("asd","asd",)
+# cache_manager
+
 # from APP.config.manager import filemanager
 
 # globalFileProses = filemanager.create("tmp")

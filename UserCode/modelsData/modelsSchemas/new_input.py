@@ -52,6 +52,7 @@ class inToReviewTable(BaseModel):
     review_variantName: str
 
     user_isAnon: bool
+    user_fullName: str
     user_stat_id: str
     user_stat_totalFullReview: int
     user_stat_totalLike: int

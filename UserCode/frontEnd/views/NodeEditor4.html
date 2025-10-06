@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Node Editor</title>
+    <style>
+        .darkMode{
+            background: #6f6f6f !important;
+        }
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+        #canvas {
+            border: 5px solid #ccc;
+            border-radius: 20px;
+        }
+        #controls {
+            border-radius: 10px;
+            position: fixed;
+            top: 0px;
+            right: 0px;
+            background: white;
+            padding: 5px;
+            border: 5px solid #ccc;
+            width: 385px;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+        #jsonPreview {
+            border-radius: 10px;
+            position: fixed;
+            bottom: 0px;
+            right: 0px;
+            width: 385px;
+            height: 45vh;
+            background: white;
+            border: 5px solid #ccc;
+            padding: 5px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        #controls select {
+            margin: 5px 0;
+            padding: 5px;
+            width: 180px;
+        }
+        button{
+            margin: 5px 0;
+            padding: 5px;
+        }
+        .tombol{
+            width: 180px;
+        }
+        .snapshot-section {
+            border-top: 2px solid #ccc;
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+        .snapshot-list {
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 5px;
+            margin: 5px 0;
+        }
+        .snapshot-item {
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .snapshot-item:hover {
+            background: #f0f0f0;
+        }
+        .snapshot-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .snapshot-btn {
+            padding: 2px 8px;
+            font-size: 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .load-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        .delete-btn {
+            background: #f44336;
+            color: white;
+        }
+        .export-btn {
+            background: #2196F3;
+            color: white;
+        }
+        .snapshot-name {
+            flex: 1;
+            font-size: 12px;
+        }
+        .snapshot-date {
+            font-size: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div id="controls">
+        <label>$$LIMITWORD$$: <input type="number" id="limitWord" value="5"></label><br>
+        <select id="categorySelect">
+            <option value="">Pilih Kategori</option>
+        </select>
+        <button class="tombol load" onclick="loadCategory()">Load Node</button>
+        <br>
+        <button class="tombol downloadfile" onclick="downloadCompiledFile()">Download Compiled</button>
+        <button class="tombol downloadfile" onclick="downloadRawFile()">Download Raw</button>
+        <br>
+        <button class="tombol simpan" onclick="saveConfig()">Save Draft</button>
+        <button class="tombol simpan" onclick="exportJSON()">Export To Production</button>
+        
+        <!-- Snapshot Section -->
+        <div class="snapshot-section">
+            <h4>📸 Snapshots</h4>
+            <input type="text" id="snapshotName" placeholder="Nama snapshot..." style="width: 170px; margin: 5px 0;">
+            <button class="tombol" onclick="takeSnapshot()">Ambil Snapshot</button>
+            <div class="snapshot-list" id="snapshotList">
+                <!-- Snapshots akan ditampilkan di sini -->
+            </div>
+            <button class="tombol" onclick="clearAllSnapshots()">Hapus Semua Snapshot</button>
+        </div>
+    </div>
+    
+    <textarea id="jsonPreview" readonly></textarea>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth - 420;
+        canvas.height = window.innerHeight - 10;
+        
+        let nodes = {
+            'start': { id: 'start', name: '$$START$$', x: 100, y: 100, connections: [] },
+            'end': { id: 'end', name: '$$END$$', x: 700, y: 100, connections: [] }
+        };
+        
+        let selectedNodeId = null;
+        let connectingNode = null;
+        let currentMouseX = 0, currentMouseY = 0;
+        let isDragging = false;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        let selectedConnection = null;
+        
+        // Snapshot storage (in memory for localhost)
+        let snapshots = [];
+        
+        function drawNode(node) {
+            ctx.fillStyle = node.name === '$$START$$' ? '#90EE90' : 
+                node.name === '$$END$$' ? '#FFB6C1' : '#87CEEB';
+            ctx.fillRect(node.x, node.y, 100, 50);
+            ctx.strokeRect(node.x, node.y, 100, 50);
+            
+            // Draw connectors
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(node.x + 50, node.y + 60, 5, 0, Math.PI * 2);
+            ctx.arc(node.x + 50, node.y - 10, 5, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#000';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(node.name, node.x + 50, node.y + 30);
+        }
+        
+        function drawConnection(source, target) {
+            ctx.beginPath();
+            ctx.moveTo(source.x + 50, source.y + 60);
+            ctx.lineTo(target.x + 50, target.y - 10);
+            ctx.strokeStyle = '#000';
+            ctx.stroke();
+        }
+        
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw connections
+            Object.values(nodes).forEach(node => {
+                node.connections.forEach((targetId, index) => {
+                    const target = nodes[targetId];
+                    if (target) {
+                        ctx.strokeStyle = selectedConnection?.source === node.id && 
+                            selectedConnection?.index === index ? '#ff0000' : '#000';
+                        ctx.lineWidth = selectedConnection?.source === node.id && 
+                            selectedConnection?.index === index ? 3 : 1;
+                        drawConnection(node, target);
+                    }
+                });
+            });
+            
+            // Draw nodes
+            Object.values(nodes).forEach(drawNode);
+            
+            // Draw temporary connection
+            if (connectingNode) {
+                ctx.beginPath();
+                ctx.moveTo(connectingNode.x + 50, connectingNode.y + 60);
+                ctx.lineTo(currentMouseX, currentMouseY);
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+        }
+        
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Reset selection
+            selectedConnection = null;
+            connectingNode = null;
+            isDragging = false;
+            
+            // Check connection clicks
+            Object.values(nodes).forEach(node => {
+                node.connections.forEach((targetId, index) => {
+                    const target = nodes[targetId];
+                    if (target && pointToLineDistance(x, y, 
+                        node.x + 50, node.y + 60, 
+                        target.x + 50, target.y - 10) < 5) {
+                        selectedConnection = { source: node.id, index: index };
+                    }
+                });
+            });
+            
+            // Check output connector clicks
+            if (!selectedConnection) {
+                Object.values(nodes).forEach(node => {
+                    const outputX = node.x + 50;
+                    const outputY = node.y + 60;
+                    if (Math.hypot(x - outputX, y - outputY) < 10) {
+                        connectingNode = node;
+                    }
+                });
+            }
+            
+            // Check node drag
+            if (!selectedConnection && !connectingNode) {
+                Object.values(nodes).forEach(node => {
+                    if (x > node.x && x < node.x + 100 && 
+                        y > node.y && y < node.y + 50) {
+                        selectedNodeId = node.id;
+                        isDragging = true;
+                        dragOffsetX = x - node.x;
+                        dragOffsetY = y - node.y;
+                    }
+                });
+            }
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            currentMouseX = e.clientX - rect.left;
+            currentMouseY = e.clientY - rect.top;
+            
+            if (isDragging && selectedNodeId) {
+                const node = nodes[selectedNodeId];
+                node.x = currentMouseX - dragOffsetX;
+                node.y = currentMouseY - dragOffsetY;
+                draw();
+                updateJSONPreview();
+            }
+            
+            if (connectingNode) draw();
+        });
+        
+        canvas.addEventListener('mouseup', (e) => {
+            isDragging = false;
+            if (connectingNode) {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                Object.values(nodes).forEach(node => {
+                    if (node !== connectingNode && 
+                        x > node.x && x < node.x + 100 && 
+                        y > node.y && y < node.y + 50) {
+                        if (!connectingNode.connections.includes(node.id)) {
+                            connectingNode.connections.push(node.id);
+                        }
+                    }
+                });
+                connectingNode = null;
+                updateJSONPreview();
+                draw();
+            }
+            selectedConnection = null;
+        });
+        
+        function pointToLineDistance(px, py, x1, y1, x2, y2) {
+            const A = px - x1;
+            const B = py - y1;
+            const C = x2 - x1;
+            const D = y2 - y1;
+            const dot = A * C + B * D;
+            const lenSq = C * C + D * D;
+            let param = -1;
+            if (lenSq !== 0) {
+                param = dot / lenSq;
+            }
+            let xx, yy;
+            if (param < 0) {
+                xx = x1;
+                yy = y1;
+            } else if (param > 1) {
+                xx = x2;
+                yy = y2;
+            } else {
+                xx = x1 + param * C;
+                yy = y1 + param * D;
+            }
+            const dx = px - xx;
+            const dy = py - yy;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+        
+        canvas.addEventListener('mouseleave', () => {
+            isDragging = false;
+            connectingNode = null;
+        });
+        
+        canvas.addEventListener('dblclick', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const node = Object.values(nodes).find(n => 
+                x > n.x && x < n.x + 100 && 
+                y > n.y && y < n.y + 50
+            );
+            
+            if (node) {
+                const newName = prompt('Rename node:', node.name);
+                if (newName && isNameUnique(newName, node.id)) {
+                    node.name = newName;
+                    updateJSONPreview();
+                    draw();
+                }
+            } else {
+                const name = prompt('Node name:');
+                if (name && isNameUnique(name)) {
+                    addNode(name, x - 50, y - 25);
+                    updateJSONPreview();
+                    draw();
+                }
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Delete') {
+                if (selectedConnection) {
+                    const sourceNode = nodes[selectedConnection.source];
+                    sourceNode.connections.splice(selectedConnection.index, 1);
+                    updateJSONPreview();
+                    draw();
+                } else if (selectedNodeId) {
+                    if (nodes[selectedNodeId].name === '$$START$$' || 
+                        nodes[selectedNodeId].name === '$$END$$') return;
+                    delete nodes[selectedNodeId];
+                    Object.values(nodes).forEach(n => {
+                        n.connections = n.connections.filter(id => id !== selectedNodeId);
+                    });
+                    selectedNodeId = null;
+                    updateJSONPreview();
+                    draw();
+                }
+            }
+        });
+        
+        function isNameUnique(name, excludeId = null) {
+            return !Object.values(nodes).some(n => 
+                n.name === name && 
+                n.id !== excludeId &&
+                n.name !== '$$START$$' && 
+                n.name !== '$$END$$'
+            );
+        }
+        
+        function addNode(name, x, y) {
+            const id = 'node_' + Date.now();
+            nodes[id] = { id, name, x, y, connections: [] };
+        }
+        
+        function generateCompiledJSON() {
+            const compiled = {
+                '$$LIMITWORD$$': parseInt(document.getElementById('limitWord').value) || 5,
+                '$$START$$': [],
+                '$$END$$': []
+            };
+            
+            Object.values(nodes).forEach(node => {
+                if (node.name === '$$START$$') {
+                    compiled['$$START$$'] = node.connections.map(id => nodes[id].name);
+                } else if (node.name !== '$$END$$') {
+                    compiled[node.name] = node.connections.map(id => nodes[id].name);
+                }
+            });
+            
+            return compiled;
+        }
+        
+        function updateJSONPreview() {
+            document.getElementById('jsonPreview').value = 
+                JSON.stringify(generateCompiledJSON(), null, 2);
+        }
+        
+        // Snapshot Functions
+        function takeSnapshot() {
+            const snapshotName = document.getElementById('snapshotName').value.trim();
+            if (!snapshotName) {
+                alert('Masukkan nama snapshot!');
+                return;
+            }
+            
+            // Check if name already exists
+            if (snapshots.find(s => s.name === snapshotName)) {
+                if (!confirm('Snapshot dengan nama ini sudah ada. Timpa?')) {
+                    return;
+                }
+                // Remove existing snapshot
+                snapshots = snapshots.filter(s => s.name !== snapshotName);
+            }
+            
+            const snapshot = {
+                id: Date.now(),
+                name: snapshotName,
+                timestamp: new Date().toLocaleString(),
+                data: {
+                    nodes: JSON.parse(JSON.stringify(nodes)), // Deep copy
+                    limitWord: parseInt(document.getElementById('limitWord').value)
+                }
+            };
+            
+            snapshots.push(snapshot);
+            document.getElementById('snapshotName').value = '';
+            renderSnapshotList();
+            alert('Snapshot berhasil dibuat!');
+        }
+        
+        function loadSnapshot(snapshotId) {
+            const snapshot = snapshots.find(s => s.id === snapshotId);
+            if (!snapshot) {
+                alert('Snapshot tidak ditemukan!');
+                return;
+            }
+            
+            if (confirm(`Load snapshot "${snapshot.name}"? Data saat ini akan hilang.`)) {
+                nodes = JSON.parse(JSON.stringify(snapshot.data.nodes)); // Deep copy
+                document.getElementById('limitWord').value = snapshot.data.limitWord;
+                updateJSONPreview();
+                draw();
+                alert('Snapshot berhasil dimuat!');
+            }
+        }
+        
+        function deleteSnapshot(snapshotId) {
+            const snapshot = snapshots.find(s => s.id === snapshotId);
+            if (!snapshot) return;
+            
+            if (confirm(`Hapus snapshot "${snapshot.name}"?`)) {
+                snapshots = snapshots.filter(s => s.id !== snapshotId);
+                renderSnapshotList();
+                alert('Snapshot berhasil dihapus!');
+            }
+        }
+        
+        function exportSnapshot(snapshotId) {
+            const snapshot = snapshots.find(s => s.id === snapshotId);
+            if (!snapshot) return;
+            
+            const exportData = {
+                snapshot: snapshot,
+                exportedAt: new Date().toISOString()
+            };
+            
+            downloadFile(JSON.stringify(exportData, null, 2), `snapshot_${snapshot.name}_${Date.now()}.json`);
+        }
+        
+        function clearAllSnapshots() {
+            if (snapshots.length === 0) {
+                alert('Tidak ada snapshot untuk dihapus!');
+                return;
+            }
+            
+            if (confirm(`Hapus semua ${snapshots.length} snapshot?`)) {
+                snapshots = [];
+                renderSnapshotList();
+                alert('Semua snapshot berhasil dihapus!');
+            }
+        }
+        
+        function renderSnapshotList() {
+            const listContainer = document.getElementById('snapshotList');
+            
+            if (snapshots.length === 0) {
+                listContainer.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">Belum ada snapshot</div>';
+                return;
+            }
+            
+            listContainer.innerHTML = snapshots.map(snapshot => `
+                <div class="snapshot-item">
+                    <div class="snapshot-info">
+                        <div class="snapshot-name">${snapshot.name}</div>
+                        <div class="snapshot-date">${snapshot.timestamp}</div>
+                    </div>
+                    <div class="snapshot-actions">
+                        <button class="snapshot-btn load-btn" onclick="loadSnapshot(${snapshot.id})">Load</button>
+                        <button class="snapshot-btn export-btn" onclick="exportSnapshot(${snapshot.id})">Export</button>
+                        <button class="snapshot-btn delete-btn" onclick="deleteSnapshot(${snapshot.id})">×</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Original functions with improvements
+        function saveConfig() {
+            const category = document.getElementById('categorySelect').value;
+            if (!category) {
+                alert('Pilih kategori terlebih dahulu!');
+                return;
+            }
+            
+            if (!confirm(`Anda akan menyimpan file pada "${category}" apakah anda yakin?`)){
+                alert("Anda membatalkan penyimpanan");
+                return;
+            }
+            
+            const config = {
+                nodes: nodes,
+                limitWord: parseInt(document.getElementById('limitWord').value)
+            };
+            
+            const dataNodeConfig = JSON.stringify(config);
+            
+            fetch("http://localhost:8000/admin/katagori/saveDraf", {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    katagoriReview: category,
+                    jsonSave: dataNodeConfig
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Response from server:", data);
+                alert("Data berhasil disimpan!");
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("Gagal menyimpan data!");
+            });
+        }
+        
+        function exportJSON() {
+            const category = document.getElementById('categorySelect').value;
+            if (!category) {
+                alert('Pilih kategori terlebih dahulu!');
+                return;
+            }
+            
+            if (!confirm(`Anda akan menyimpan file pada "${category}" apakah anda yakin?`)){
+                alert("Anda membatalkan penyimpanan");
+                return;
+            }
+            
+            const config = {
+                nodes: nodes,
+                limitWord: parseInt(document.getElementById('limitWord').value)
+            };
+            
+            const dataNodeConfig = JSON.stringify(config);
+            const dataJsonCompiled = JSON.stringify(generateCompiledJSON());
+            
+            fetch("http://localhost:8000/admin/katagori/updateNode", {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    katagoriReview: category,
+                    jsonSave: dataNodeConfig, 
+                    jsonCompiled: dataJsonCompiled
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Response from server:", data);
+                alert("Data berhasil disimpan!");
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("Gagal menyimpan data!");
+            });
+        }
+        
+        function downloadFile(data, filename) {
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        async function fetchCategories() {
+            try {
+                const response = await fetch('http://localhost:8000/admin/katagori/semuaData');
+                const data = await response.json();
+                const select = document.getElementById('categorySelect');
+                data.katagori.forEach(kat => {
+                    const option = document.createElement('option');
+                    option.value = kat;
+                    option.textContent = kat;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                alert('Gagal memuat kategori: ' + error.message);
+            }
+        }
+        
+        async function loadCategory() {
+            const category = document.getElementById('categorySelect').value;
+            if (!category) {
+                alert('Pilih kategori terlebih dahulu!');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`http://localhost:8000/admin/katagori/${category}`);
+                const savedData = await response.json();
+                
+                const convertedNodes = {};
+                Object.entries(savedData.nodes).forEach(([id, nodeData]) => {
+                    convertedNodes[id] = {
+                        id: id,
+                        name: nodeData.name,
+                        x: nodeData.x,
+                        y: nodeData.y,
+                        connections: nodeData.connections
+                    };
+                });
+                
+                nodes = convertedNodes;
+                document.getElementById('limitWord').value = savedData.limitWord;
+                updateJSONPreview();
+                draw();
+                alert('Graph berhasil dimuat!');
+            } catch (error) {
+                alert('Gagal memuat graph: ' + error.message);
+            }
+        }
+        
+        function downloadCompiledFile() {
+            const category = document.getElementById('categorySelect').value;
+            if (!category) {
+                alert('Pilih kategori terlebih dahulu!');
+                return;
+            }
+            
+            const dataJsonCompiled = JSON.stringify(generateCompiledJSON());
+            downloadFile(dataJsonCompiled, `${category}_compiled.json`);
+        }
+        
+        function downloadRawFile() {
+            const category = document.getElementById('categorySelect').value;
+            if (!category) {
+                alert('Pilih kategori terlebih dahulu!');
+                return;
+            }
+            
+            const config = {
+                nodes: nodes,
+                limitWord: parseInt(document.getElementById('limitWord').value)
+            };
+            
+            const dataNodeConfig = JSON.stringify(config);
+            downloadFile(dataNodeConfig, `${category}_raw.json`);
+        }
+        
+        // Initialize
+        draw();
+        updateJSONPreview();
+        fetchCategories();
+        renderSnapshotList();
+    </script>
+</body>
+</html>

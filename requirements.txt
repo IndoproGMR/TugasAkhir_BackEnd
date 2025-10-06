@@ -20,6 +20,7 @@ redis
 slowapi
 httpx
 requests
+numpy
 
 # vercel_blob
 # types-redis

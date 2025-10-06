@@ -46,9 +46,10 @@
         <select id="categorySelect">
             <option value="">Pilih Kategori</option>
         </select>
-        <button onclick="loadCategory()">Load Graph</button>
-        <button onclick="saveConfig()">Save Config</button>
-        <button onclick="exportJSON()">Export JSON</button>
+        <button onclick="loadCategory()">Load Node</button>
+        <button onclick="saveConfig()">Save Draf</button>
+        <button onclick="exportJSON()">Export To Production</button>
+        <button>Download File</button>
     </div>
     <textarea id="jsonPreview" readonly></textarea>
 
@@ -355,20 +356,96 @@
         }
 
         function saveConfig() {
+            const category = document.getElementById('categorySelect').value;
+            if (!category) {
+                alert('Pilih kategori terlebih dahulu!');
+                return;
+            }
+
+
             const config = {
                 nodes: nodes,
                 limitWord: parseInt(document.getElementById('limitWord').value)
             };
-            const data = JSON.stringify(config, null, 2);
+            //const dataNodeConfig = JSON.stringify(config, null, 2);
+            const dataNodeConfig = JSON.stringify(config);
             
-            console.log(data)
+            console.log(dataNodeConfig)
+            //console.log(category)
+
             //downloadFile(data, 'config.json');
+
+
+
+// Kirim data ke backend
+    fetch("http://localhost:8000/admin/katagori/saveDraf", {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            katagoriReview: category,
+            jsonSave: dataNodeConfig // Ini harus string JSON, bukan string teks
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log("Response from server:", data);
+        alert("Data berhasil disimpan!");
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        alert("Gagal menyimpan data!");
+    });
+
+
+
         }
 
         function exportJSON() {
-            const data = JSON.stringify(generateCompiledJSON(), null, 2);
-            console.log(data)
-            //downloadFile(data, 'compiled.json');
+          const category = document.getElementById('categorySelect').value;
+            if (!category) {
+                alert('Pilih kategori terlebih dahulu!');
+                return;
+            }
+
+            const config = {
+                nodes: nodes,
+                limitWord: parseInt(document.getElementById('limitWord').value)
+            };
+            //const dataNodeConfig = JSON.stringify(config, null, 2);
+            const dataNodeConfig = JSON.stringify(config);
+            
+            // const dataJsonCompiled = JSON.stringify(generateCompiledJSON(), null, 2);
+            const dataJsonCompiled = JSON.stringify(generateCompiledJSON());
+
+            
+            console.log(category)           
+            console.log(dataJsonCompiled)
+            console.log(dataNodeConfig)
+
+
+            // Kirim data ke backend
+    fetch("http://localhost:8000/admin/katagori/updateNode", {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            katagoriReview: category,
+            jsonSave: dataNodeConfig, 
+            jsonCompiled:dataJsonCompiled
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log("Response from server:", data);
+        alert("Data berhasil disimpan!");
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        alert("Gagal menyimpan data!");
+    });
         }
 
         function downloadFile(data, filename) {
@@ -388,7 +465,7 @@
         // Fungsi baru untuk load kategori
         async function fetchCategories() {
             try {
-                const response = await fetch('http://localhost:8000/server/get/katagori');
+                const response = await fetch('http://localhost:8000/admin/katagori/semuaData');
                 const data = await response.json();
                 const select = document.getElementById('categorySelect');
                 
@@ -412,8 +489,10 @@
             }
 
             try {
-                const response = await fetch(`http://localhost:8000/server/get/save/${category}`);
+                const response = await fetch(`http://localhost:8000/admin/katagori/${category}`);
                 const savedData = await response.json();
+
+                console.log(savedData);
                 
                 // Konversi data dari server ke format nodes
                 const convertedNodes = {};

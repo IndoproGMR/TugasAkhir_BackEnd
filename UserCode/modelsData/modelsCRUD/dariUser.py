@@ -1,3 +1,4 @@
+from operator import or_
 from typing import List
 from sqlalchemy import and_
 
@@ -166,6 +167,7 @@ def simpanReviewBarang(db: Session, reviews: List[new_input.inToReviewTable]):
             existing_review.review_hasImgVid = review.review_hasImgVid
             existing_review.review_variantName = review.review_variantName
             existing_review.user_isAnon = review.user_isAnon
+            existing_review.user_fullName = review.user_fullName
             existing_review.user_stat_id = review.user_stat_id
             existing_review.user_stat_totalFullReview = review.user_stat_totalFullReview
             existing_review.user_stat_totalLike = review.user_stat_totalLike
@@ -183,6 +185,7 @@ def simpanReviewBarang(db: Session, reviews: List[new_input.inToReviewTable]):
                 review_hasImgVid=review.review_hasImgVid,
                 review_variantName=review.review_variantName,
                 user_isAnon=review.user_isAnon,
+                user_fullName=review.user_fullName,
                 user_stat_id=review.user_stat_id,
                 user_stat_totalFullReview=review.user_stat_totalFullReview,
                 user_stat_totalLike=review.user_stat_totalLike,
@@ -242,6 +245,7 @@ def simpanReviewBarang_temp(db: Session, reviews: List[new_input.inToReviewTable
             existing_review.review_hasImgVid = review.review_hasImgVid
             existing_review.review_variantName = review.review_variantName
             existing_review.user_isAnon = review.user_isAnon
+            existing_review.user_fullName = review.user_fullName
             existing_review.user_stat_id = review.user_stat_id
             existing_review.user_stat_totalFullReview = review.user_stat_totalFullReview
             existing_review.user_stat_totalLike = review.user_stat_totalLike
@@ -259,6 +263,7 @@ def simpanReviewBarang_temp(db: Session, reviews: List[new_input.inToReviewTable
                 review_hasImgVid=review.review_hasImgVid,
                 review_variantName=review.review_variantName,
                 user_isAnon=review.user_isAnon,
+                user_fullName=review.user_fullName,
                 user_stat_id=review.user_stat_id,
                 user_stat_totalFullReview=review.user_stat_totalFullReview,
                 user_stat_totalLike=review.user_stat_totalLike,
@@ -283,7 +288,10 @@ def updateIndex_Step4(db: Session, id_produk: str):
         .filter(
             and_(
                 review_rating.index_review_table.produk_id == id_produk,
-                review_rating.index_review_table.produk_status == 3,
+                or_(
+                    review_rating.index_review_table.produk_status == 3,
+                    review_rating.index_review_table.produk_status == 2,
+                ),
             )
         )
         .one()

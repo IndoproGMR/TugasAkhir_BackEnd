@@ -1,0 +1,133 @@
+import json
+from sqlalchemy import desc
+from sqlalchemy.orm import Session
+
+from APP.config.log import debugProses
+from UserCode.modelsData.modelsTable import review_rating
+
+from UserCode.modelsData.modelsSchemas import stat_review
+
+
+def latest_reviews(db: Session, jumlah: int = 10):
+    data = (
+        db.query(review_rating.index_review_table)
+        .order_by(desc(review_rating.index_review_table.req_create))
+        .limit(jumlah)
+        .all()
+    )
+
+    return data
+
+
+def count_Produk_total(db: Session):
+    return db.query(review_rating.index_review_table).count()
+
+
+def count_Produk_Done(db: Session):
+    return (
+        db.query(review_rating.index_review_table)
+        .filter(review_rating.index_review_table.produk_status == 4)
+        .count()
+    )
+
+
+def dataProduk(db: Session, kodeAkses: str):
+    data = (
+        db.query(review_rating.index_review_table, review_rating.topic_table)
+        .filter(review_rating.index_review_table.link_akses == kodeAkses)
+        .join(
+            review_rating.topic_table,
+            review_rating.index_review_table.produk_id
+            == review_rating.topic_table.produk_id,
+        )
+        .first()
+    )
+
+    if data is None:
+        return {
+            "thumbnail": "http://localhost:8000/asset/img/test_img.png",
+            "produk_link": "#",
+            "produk_name": "-",
+            "produk_toko": "-",
+            "produk_harga": "?",
+            "produk_rating": "0",
+            "rekomendasi_text": "z0",
+            "req_update": "0",
+            "totalRating_valid": "0",
+            "totalRating_full": "0",
+            "kredibitasProduk": "0",
+        }, 0
+
+    index_data, topic_data = data
+
+    result = {
+        "thumbnail": index_data.thumbnail,
+        "produk_link": index_data.produk_link,
+        "produk_name": index_data.produk_name,
+        "produk_toko": index_data.produk_toko,
+        "produk_harga": index_data.produk_harga,
+        "produk_rating": index_data.produk_rating,
+        "rekomendasi_text": index_data.rekomendasi_text,
+        "req_update": (
+            index_data.req_update.isoformat() if index_data.req_update else None
+        ),
+        "totalRating_valid": topic_data.totalRating_valid,
+        "totalRating_full": topic_data.totalRating_full,
+        "kredibitasProduk": str(index_data.produk_kredibilitas),
+    }
+
+    return result, index_data.produk_id
+
+
+def dataProduk_review(db: Session, produkId: str):
+    data = (
+        db.query(review_rating.review_table)
+        .filter(review_rating.review_table.produk_id == produkId)
+        .order_by(review_rating.review_table.review_create.desc())
+        .all()
+    )
+
+    result = []
+    for item in data:
+        result.append(
+            {
+                "review_msg": str(item.review_msg or ""),
+                "review_response": str(item.review_response or ""),
+                "review_rating": str(item.review_rating or "0"),
+                "review_totalLike": str(item.review_totalLike or "0"),
+                "user_isAnon": str(item.user_isAnon),  # True/False jadi "True"/"False"
+                "user_fullName": str(item.user_fullName or ""),
+                "review_create": str(item.review_create),  # Jika timestamp (int)
+                "review_tergatagorikan": str(item.review_tergatagorikan or ""),
+                "review_skor": str(item.review_kredibilitas),
+            }
+        )
+
+    return result
+
+
+
+
+def dataProduk_review45(db: Session, produkId: str):
+    data = (
+        db.query(review_rating.tamp_review_table)
+        .filter(review_rating.tamp_review_table.produk_id == produkId)
+        .order_by(review_rating.tamp_review_table.review_create.desc())
+        .all()
+    )
+
+    result = []
+    for item in data:
+        result.append(
+            {
+                "review_msg": str(item.review_msg or ""),
+                "review_response": str(item.review_response or ""),
+                "review_rating": str(item.review_rating or "0"),
+                "review_totalLike": str(item.review_totalLike or "0"),
+                "user_isAnon": str(item.user_isAnon),  # True/False jadi "True"/"False"
+                "user_fullName": str(item.user_fullName or ""),
+                "review_create": str(item.review_create),  # Jika timestamp (int)
+            }
+        )
+
+    return result

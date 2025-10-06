@@ -62,9 +62,10 @@ def LogProses(data: str, forcePrint=False, prifixName: str = "") -> None:
         print(f"Error writing to log: {e}")
 
 
-def debugProses(data: str, note: str = "", prifixName: str = "") -> None:
+def debugProses(data, note: str = "", prifixName: str = "") -> None:
     if GetEnv("Log_debug_active", "False").is_("False"):
         return
+    data = str(data)
 
     try:
         if not os.path.exists("log/debug"):

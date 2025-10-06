@@ -5,7 +5,7 @@ from UserCode.modelsData.modelsSchemas import new_input
 
 
 def IndexReq(response):
-    debugProses(str(response))
+    # debugProses(str(response))
     # print("test")
     productInfo = response[0]["data"]["productrevGetMiniProductInfo"]
     # print(productInfo)
@@ -71,18 +71,18 @@ def RatingNTopicsReq(response):
         for topic in data_topics
     ]
 
-    debugProses(
-        str(
-            f"""
-        data_topics
-                {response}
-                {data_rating}
-                {data_topics}
-                {ratingRate}
-                {topic_Barang}
-        """
-        )
-    )
+    # debugProses(
+    #     str(
+    #         f"""
+    #     data_topics
+    #             {response}
+    #             {data_rating}
+    #             {data_topics}
+    #             {ratingRate}
+    #             {topic_Barang}
+    #     """
+    #     )
+    # )
 
     # Konversi data ke dalam bentuk schema
     return new_input.inToTopicTable(
@@ -129,6 +129,9 @@ def ReviewBarangReq(response, id_produk):
                 review_hasImgVid=hasImgVid,
                 review_variantName=review.get("variantName", ""),
                 user_isAnon=review["isAnonymous"],
+                user_fullName=review["user"][
+                    "fullName"
+                ],  # hanya null tidak dapat mengammbil name
                 user_stat_id=review["user"]["userID"],
                 user_stat_totalFullReview=0,  # Placeholder jika data tidak ada
                 user_stat_totalLike=review["likeDislike"]["totalLike"],

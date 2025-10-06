@@ -57,7 +57,7 @@ async def health_check():
 # userCode {{{
 
 
-# from APP.config.cron import scheduler
+from APP.config.utility.cron import scheduler
 from APP.config.manager import filemanager
 
 fileproses = filemanager.create("")
@@ -78,7 +78,7 @@ async def startup_event():
     if GetEnv("File_CleanTmpOnBoot", "False").is_("True"):
         await fileproses.DeleteFolder("tmp/*", deleteWithContent=True)
         # pass
-    # scheduler.start()
+    scheduler.start()
 
 
 # Matikan scheduler ketika aplikasi berhenti
@@ -87,7 +87,7 @@ def shutdown_event():
     LogProses("shutdown_event")
     # quit()
     pass
-    # scheduler.shutdown()
+    scheduler.shutdown()
 
 
 # INFO Untuk mengatur lokasi asset untuk laman html
@@ -95,43 +95,62 @@ app.mount("/asset/css", StaticFiles(directory="UserCode/assets/css"), name="css"
 app.mount("/asset/js", StaticFiles(directory="UserCode/assets/js"), name="js")
 app.mount("/asset/img", StaticFiles(directory="UserCode/assets/img"), name="img")
 
+origins = [
+    # "http://localhost.tiangolo.com",
+    # "https://localhost.tiangolo.com",
+    # "http://localhost",
+    "http://localhost:5173",
+    "https://www.indoprogmr.my.id",
+    "https://apiba.indoprogmr.my.id",
+]
+
 
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=["*"],
+    allow_origins=origins,
+    # allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # INFO add more Route
 
-from UserCode.routers import user_input, userViewWeb,testReq
+from UserCode.routers import (
+    training_dfs,
+    user_input,
+    # userViewWeb,
+    nodeInputEdit,
+    data_stat,
+    prosesing_text,
+    data_review,
+    test_cookies,
+    # feutil,
+    # testReq,
+)
 
-# from UserCode.routers import Demo_Database
-# from UserCode.routers import Demo_Cache
-# from UserCode.routers import Demo_FrontEnd
-# from UserCode.routers import Demo_filesystem
-
-# from UserCode.routers import Demo
 
 # INFO Route lokasi
 
 app.include_router(user_input.router)
-app.include_router(userViewWeb.router)
-app.include_router(testReq.router)
+# app.include_router(userViewWeb.router)
+app.include_router(nodeInputEdit.router)
+app.include_router(data_stat.router)
+app.include_router(prosesing_text.router)
+app.include_router(data_review.router)
+app.include_router(test_cookies.router)
 
-# app.include_router(test.router)
-# app.include_router(Demo.router)
-# app.include_router(Demo_Database.router)
-# app.include_router(Demo_Cache.router)
-# app.include_router(Demo_FrontEnd.router)
-# app.include_router(Demo_filesystem.router)
-
+# app.include_router(feutil.router)
+app.include_router(training_dfs.router)
+# app.include_router(testReq.router)
 
 # INFO prosess time pada middleware
 
 import time
+
+from fastapi.middleware.gzip import GZipMiddleware
+
+app.add_middleware(GZipMiddleware)
 
 
 @app.middleware("http")

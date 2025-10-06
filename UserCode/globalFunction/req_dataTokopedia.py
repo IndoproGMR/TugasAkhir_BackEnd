@@ -12,23 +12,24 @@ from UserCode.modelsData.modelsSchemas import new_input
 
 
 def __getXVersion():
-    return "73a9429"
+    return "35fbc7f"
 
 
 def __getHeadersData():
     headers = {
-        "sec-ch-ua-platform": '"Windows"',
-        # "X-Version": __getXVersion(),
-        "Referer": "https://www.tokopedia.com/",
-        "sec-ch-ua": '"Not/A)Brand";v="8", "Chromium";v="126", "Google Chrome";v="126"',
-        "x-price-center": "false",
+        "sec-ch-ua-platform": '"Linux"',
+        "X-Version": __getXVersion(),
+        # "Referer": "https://www.tokopedia.com/",
+        "sec-ch-ua": 'Chromium";v="136", "Brave";v="136", "Not.A/Brand";v="99"',
+        "x-price-center": "true",
         "sec-ch-ua-mobile": "?0",
         "X-Source": "tokopedia-lite",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; ) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.61 Chrome/126.0.6478.61 Not/A)Brand/8  Safari/537.36",
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
         "accept": "*/*",
         "DNT": "1",
         "content-type": "application/json",
         "X-Tkpd-Lite-Service": "zeus",
+        "bd-device-id": "7821037415110174781",
     }
 
     return headers
@@ -56,6 +57,8 @@ def requests_indexBarang(productLink: str):
         headers=__getHeadersData(),
         json=json_data,
     ).json()
+
+    print(response)
     # response = str(response)
     # response = dummy_index()
     # debugProses(str(response))
