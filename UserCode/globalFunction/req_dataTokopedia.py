@@ -1,8 +1,7 @@
-import json
-
 import requests
-from APP.config.log import LogProses, debugProses
-from UserCode.globalFunction.dummyJson import dummy_index, dummy_review, dummy_topic
+from APP.config.log import LogProses
+
+# from UserCode.globalFunction.dummyJson import dummy_index, dummy_review, dummy_topic
 from UserCode.globalFunction.prosesing_raw import (
     IndexReq,
     RatingNTopicsReq,

@@ -1,7 +1,6 @@
 import json
 
 from APP.config.log import debugProses
-from numpy.ma.core import prod
 from UserCode.modelsData.modelsSchemas import new_input
 
 

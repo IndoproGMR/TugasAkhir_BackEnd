@@ -4,7 +4,7 @@ from typing import List
 # from APP.config.log import debugProses
 from sqlalchemy import and_
 from UserCode.modelsData.modelsSchemas import new_input
-from UserCode.modelsData.modelsTable import review_rating
+from UserCode.modelsData.modelsTable import dataSurvai, review_rating
 
 # from UserCode.modelsData.modelsTable.dataSurvai import SurvaiRaw
 from .baseCrud import Session
@@ -17,14 +17,13 @@ def simpanCookieToken(db: Session, cookieToken: str):
         .first()
     )
 
-    if dataCookie:
-        return "sudah ada"
-
-    dataCookie = review_rating.cookieToken_table(base64Cookie=cookieToken)
-    db.add(dataCookie)
-    db.commit()
-    db.refresh(dataCookie)
-    return "cookie Tersimpan"
+    if not dataCookie:
+        dataCookie = review_rating.cookieToken_table(base64Cookie=cookieToken)
+        db.add(dataCookie)
+    try:
+        db.commit()
+    except Exception as e:
+        raise e
 
 
 def simpanLinkTokopedia(db: Session, link: str, link_hash: str):
@@ -64,7 +63,7 @@ def simpanIndex(db: Session, link_hash: str, dataIndex: new_input.inToIndexTable
         linkDB.thumbnail = dataIndex.thumbnail  # type: ignore[assignment]
 
         db.commit()
-        db.refresh(linkDB)
+        # db.refresh(linkDB)
 
         return "berhasil di simpan"
 
@@ -115,13 +114,13 @@ def simpanTopic(db: Session, id_produk: str, dataTopic: new_input.inToTopicTable
     try:
         db.commit()
 
-        return "Berhasil menyimpan topic"
+        # return "Berhasil menyimpan topic"
         # pass
     except Exception as e:
         raise e
     # db.commit()
 
-    return "gagal menyimpan data"
+    # return "gagal menyimpan data"
 
 
 def updateIndex_Step2(db: Session, id_produk: str, dataIndex: new_input.inToTopicTable):
@@ -315,5 +314,16 @@ def updateIndex_Step4(db: Session, id_produk: str):
 
 def simpanSurvai(db: Session, data: new_input.inToDataSurvai):
     print(data)
-    return None
-    # dataraw = db.query(dataSurvai.SurvaiRaw)
+    # return None
+    dataraw = db.query(dataSurvai.SurvaiRaw)
+
+    dataraw = dataSurvai.SurvaiRaw(
+        visitorID=data.visitorID, produk_link=data.linkProduk, dataSurai=data.dataSurvai
+    )
+
+    db.add(dataraw)
+
+    try:
+        db.commit()
+    except Exception as e:
+        raise e
