@@ -1,8 +1,9 @@
 # DFS_matrix.py - FIXED VERSION
-from typing import List, Dict, Any
 from collections import Counter, defaultdict
-from UserCode.modelsData.modelsSchemas.stat_review import katagori_review
+from typing import Any, Dict, List
+
 import numpy as np
+from UserCode.modelsData.modelsSchemas.stat_review import katagori_review
 
 
 def get_code(r):
@@ -258,26 +259,6 @@ def multiclass_accuracy_fixed(
         "z_z_0_analysis": z_z_0_analysis,
     }
 
-    # return {
-    #     "total_data": total_data,
-    #     "correct_predictions": correct_predictions,
-    #     "overall_accuracy": round(overall_accuracy * 100, 2),
-    #     # Macro averages (unweighted) - EXCLUDING Z_Z_0
-    #     "macro_precision": round(macro_precision * 100, 2),
-    #     "macro_recall": round(macro_recall * 100, 2),
-    #     "macro_f1": round(macro_f1 * 100, 2),
-    #     # Weighted averages - EXCLUDING Z_Z_0
-    #     "weighted_precision": round(weighted_precision * 100, 2),
-    #     "weighted_recall": round(weighted_recall * 100, 2),
-    #     "weighted_f1": round(weighted_f1 * 100, 2),
-    #     # Per-class details (EXCLUDING Z_Z_0)
-    #     "class_metrics": class_metrics,
-    #     "num_classes": num_classes,
-    #     "class_list": all_classes,
-    #     # Z_Z_0 specific analysis
-    #     "z_z_0_analysis": z_z_0_analysis,
-    # }
-
 
 def multiclass_confusion_matrix(
     review_validasi: List[katagori_review], review_prediksi: List[katagori_review]
@@ -484,9 +465,9 @@ def akurasi_fixed_binary(
     )
 
     # Verify totals
-    assert (
-        tp + fp + tn + fn == total_data
-    ), f"Binary metrics error: {tp + fp + tn + fn} != {total_data}"
+    assert tp + fp + tn + fn == total_data, (
+        f"Binary metrics error: {tp + fp + tn + fn} != {total_data}"
+    )
 
     # Calculate binary metrics
     precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0

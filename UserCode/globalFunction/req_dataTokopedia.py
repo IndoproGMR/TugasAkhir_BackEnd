@@ -1,13 +1,13 @@
 import json
-import requests
 
-from APP.config.log import debugProses
+import requests
+from APP.config.log import LogProses, debugProses
+from UserCode.globalFunction.dummyJson import dummy_index, dummy_review, dummy_topic
 from UserCode.globalFunction.prosesing_raw import (
+    IndexReq,
     RatingNTopicsReq,
     ReviewBarangReq,
-    IndexReq,
 )
-from UserCode.globalFunction.dummyJson import dummy_index, dummy_review, dummy_topic
 from UserCode.modelsData.modelsSchemas import new_input
 
 
@@ -35,7 +35,7 @@ def __getHeadersData():
     return headers
 
 
-def requests_indexBarang(productLink: str):
+def requests_indexBarang(productLink: str) -> new_input.inToIndexTable:
     json_data = [
         {
             "operationName": "getMiniProductInfo",
@@ -58,17 +58,13 @@ def requests_indexBarang(productLink: str):
         json=json_data,
     ).json()
 
-    print(response)
-    # response = str(response)
-    # response = dummy_index()
-    # debugProses(str(response))
+    # print(response)
+    LogProses(response)
 
-    # response = response.replace("\n", " ")
-    # response = json.loads(response)
     return IndexReq(response)
 
 
-def requests_RatingNTopics(id_produk: str):
+def requests_RatingNTopics(id_produk: str) -> new_input.inToTopicTable:
     json_data = [
         {
             "operationName": "productRatingAndTopics",
@@ -85,7 +81,8 @@ def requests_RatingNTopics(id_produk: str):
         json=json_data,
     ).json()
 
-    # response = dummy_topic()
+    LogProses(response)
+    # print(repo)
 
     return RatingNTopicsReq(response)
 
@@ -114,14 +111,6 @@ def requests_ReviewBarang(id_produk: str, totalReviews: int = 50):
         json=json_data,
     ).json()
 
-    # response = json.dumps(response)
-    #
-    # response = dummy_review()
-    #
-    # response = response.replace("\n", " ")
-    # response = json.loads(response)
-    #
-
     return ReviewBarangReq(response, id_produk)
 
 
@@ -148,13 +137,5 @@ def requests_ReviewBarang_temp(id_produk: str, totalReviews: int = 50):
         headers=__getHeadersData(),
         json=json_data,
     ).json()
-
-    # response = json.dumps(response)
-    #
-    # response = dummy_review()
-    #
-    # response = response.replace("\n", " ")
-    # response = json.loads(response)
-    #
 
     return ReviewBarangReq(response, id_produk)

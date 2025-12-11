@@ -4,9 +4,7 @@ import os
 import aiofiles
 
 # from asyncio.base_events import os
-
 # from fastapi import Path
-
 from APP.config.dotenvfile import GetEnv
 from APP.config.utility.util import Get_time_now
 
@@ -35,7 +33,7 @@ def _getLogFilename(timeformat: str, prifixName: str):
 # def _getFormatedContent():
 
 
-def LogProses(data: str, forcePrint=False, prifixName: str = "") -> None:
+def LogProses(data: str, forcePrint=False, prifixName: str = ""):
     try:
         current_time = _getTime(GetEnv("Log_time", "%H:%M:%S.%f").str())
         LogName = _getLogFilename(GetEnv("Log_filename", "%Y-%m-%d").str(), prifixName)
@@ -81,7 +79,7 @@ def debugProses(data, note: str = "", prifixName: str = "") -> None:
         # content_data = f"{current_time}: (DEBUG) [{module_name} ({line_number}),{function_name}()]: {data}\n"
 
         content_data = f""">====================<
-{'(DEBUG)':^20}
+{"(DEBUG)":^20}
 {current_time:^20}
 [
 ({_getFilename()}, {_getLine()}),

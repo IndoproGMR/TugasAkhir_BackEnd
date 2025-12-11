@@ -1,12 +1,12 @@
 import json
 
 from APP.config.log import debugProses
+from numpy.ma.core import prod
 from UserCode.modelsData.modelsSchemas import new_input
 
 
-def IndexReq(response):
+def IndexReq(response) -> new_input.inToIndexTable:
     # debugProses(str(response))
-    # print("test")
     productInfo = response[0]["data"]["productrevGetMiniProductInfo"]
     # print(productInfo)
 
@@ -37,19 +37,17 @@ def IndexReq(response):
     if productInfo["campaign"]["isActive"]:
         produk_harga = productInfo["campaign"]["discountedPrice"]
 
-    dataReturn = new_input.inToIndexTable
-
-    dataReturn.id_produk = id_produk
-    dataReturn.id_toko = id_toko
-    dataReturn.produk_name = produk_name
-    dataReturn.produk_toko = produk_toko
-    dataReturn.produk_harga = produk_harga
-    dataReturn.thumbnail = thumbnail
-
-    return dataReturn
+    return new_input.inToIndexTable(
+        id_produk=id_produk,
+        id_toko=id_toko,
+        produk_name=produk_name,
+        produk_toko=produk_toko,
+        produk_harga=produk_harga,
+        thumbnail=thumbnail,
+    )
 
 
-def RatingNTopicsReq(response):
+def RatingNTopicsReq(response) -> new_input.inToTopicTable:
     # Ekstrak data yang relevan
     data_rating = response[0]["data"]["productrevGetProductRatingAndTopics"]["rating"]
     data_topics = response[0]["data"]["productrevGetProductRatingAndTopics"]["topics"]
@@ -94,7 +92,7 @@ def RatingNTopicsReq(response):
     )
 
 
-def ReviewBarangReq(response, id_produk):
+def ReviewBarangReq(response, id_produk) -> list[new_input.inToReviewTable]:
     # debugProses(str(response))
     response = json.dumps(response)
 
@@ -108,7 +106,7 @@ def ReviewBarangReq(response, id_produk):
     # debugProses(str(reviews))
 
     # Map data review ke dalam format schema
-    result = []
+    result: list[new_input.inToReviewTable] = []
     for review in reviews:
         hasImgVid = bool(
             review.get("imageAttachments") or review.get("videoAttachments")

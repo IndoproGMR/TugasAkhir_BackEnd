@@ -197,10 +197,10 @@ def simpanReviewBarang(db: Session, reviews: List[new_input.inToReviewTable]):
     try:
         db.commit()
 
-        return "Berhasil menyimpan semua review"
+        # return "Berhasil menyimpan semua review"
     except Exception as e:
         raise e
-        return "gagal menyimpan semua review"
+        # return "gagal menyimpan semua review"
     # db.commit()
 
 
@@ -219,11 +219,14 @@ def updateIndex_Step3(db: Session, id_produk: str):
 
     if dataID:
         dataID.produk_status = 3  # type: ignore[assignment]
-        db.commit()
-        db.refresh(dataID)
+        try:
+            db.commit()
+            db.refresh(dataID)
+            # return "berhasil update index"
+        except Exception as e:
+            raise e
 
-        return "berhasil update index"
-    return "tidak ada index yang harus di update"
+        # return "tidak ada index yang harus di update"
 
 
 def simpanReviewBarang_temp(db: Session, reviews: List[new_input.inToReviewTable]):
@@ -275,10 +278,10 @@ def simpanReviewBarang_temp(db: Session, reviews: List[new_input.inToReviewTable
     try:
         db.commit()
 
-        return "Berhasil menyimpan semua review"
+        # return "Berhasil menyimpan semua review"
     except Exception as e:
         raise e
-        return "gagal menyimpan semua review"
+        # return "gagal menyimpan semua review"
     # db.commit()
 
 
@@ -300,11 +303,14 @@ def updateIndex_Step4(db: Session, id_produk: str):
 
     if dataID:
         dataID.produk_status = 4  # type: ignore[assignment]
-        db.commit()
-        db.refresh(dataID)
 
-        return "berhasil update index"
-    return "tidak ada index yang harus di update"
+        try:
+            db.commit()
+            db.refresh(dataID)
+            # return "berhasil update index"
+        except Exception as e:
+            raise e
+            # return "tidak ada index yang harus di update"
 
 
 def simpanSurvai(db: Session, data: new_input.inToDataSurvai):
