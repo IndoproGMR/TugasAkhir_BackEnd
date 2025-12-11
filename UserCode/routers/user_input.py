@@ -172,7 +172,7 @@ def cekReview_local_45(db: Session = Depends(get_db)):
         return {"message": "gagal menyimpan review"}
 
 
-@router.post("/local/new_survai")
+@router.post("/new_survai")
 def new_survai(data: new_input.inToDataSurvai, db: Session = Depends(get_db)):
     try:
         dariUser.simpanSurvai(db, data)
@@ -181,6 +181,11 @@ def new_survai(data: new_input.inToDataSurvai, db: Session = Depends(get_db)):
     except Exception as e:
         LogProses(f"tidak dapat menyimpan data: {e}")
         return {"message": "tidak dapat menyimpan data"}
+
+
+@router.get("/datasurvai/{visitorID}")
+def datasurvai(visitorID: str, db: Session = Depends(get_db)):
+    return {"data": dariUser.dataSurvaiByVisitor(db, visitorID)}
 
 
 link_utama = "http://localhost:8000/api/v1/local"

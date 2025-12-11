@@ -313,12 +313,12 @@ def updateIndex_Step4(db: Session, id_produk: str):
 
 
 def simpanSurvai(db: Session, data: new_input.inToDataSurvai):
-    print(data)
-    # return None
     dataraw = db.query(dataSurvai.SurvaiRaw)
 
     dataraw = dataSurvai.SurvaiRaw(
-        visitorID=data.visitorID, produk_link=data.linkProduk, dataSurai=data.dataSurvai
+        visitorID=data.visitorID,
+        produk_link=data.produk_link,
+        dataSurai=data.dataSurvai,
     )
 
     db.add(dataraw)
@@ -327,3 +327,20 @@ def simpanSurvai(db: Session, data: new_input.inToDataSurvai):
         db.commit()
     except Exception as e:
         raise e
+
+
+def dataSurvaiByVisitor(db: Session, visitorID: str) -> list[new_input.inToDataSurvai]:
+    dataSurvairaw = (
+        db.query(dataSurvai.SurvaiRaw)
+        .filter(dataSurvai.SurvaiRaw.visitorID == visitorID)
+        .all()
+    )
+
+    return [
+        new_input.inToDataSurvai(
+            visitorID=row.visitorID,  # type: ignore
+            produk_link=row.produk_link,  # type: ignore
+            dataSurvai=row.dataSurai,  # type: ignore
+        )
+        for row in dataSurvairaw
+    ]

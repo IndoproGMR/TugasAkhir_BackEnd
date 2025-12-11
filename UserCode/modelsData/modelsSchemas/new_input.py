@@ -63,5 +63,5 @@ class inToReviewTable(BaseModel):
 
 class inToDataSurvai(BaseModel):
     visitorID: str
-    linkProduk: str
+    produk_link: str
     dataSurvai: str
