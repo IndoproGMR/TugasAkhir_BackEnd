@@ -1,3 +1,4 @@
+import re
 from hashlib import sha256
 
 import requests
@@ -16,11 +17,6 @@ router = APIRouter(
     prefix="/api/v1",
     tags=["User input"],
 )
-
-
-import re
-
-from fastapi import HTTPException
 
 
 @router.post("/new_link")
@@ -45,7 +41,7 @@ def new_link(dataInput: new_input.dariUser, db: Session = Depends(get_db)):
     link_Hash = sha256(formatted_link.encode()).hexdigest()
 
     # Simpan token & link ke DB
-    respons_cookie = dariUser.simpanCookieToken(db, dataInput.token)
+    dariUser.simpanCookieToken(db, dataInput.token)
     respons_Link = dariUser.simpanLinkTokopedia(db, formatted_link, link_Hash)
 
     return {"data": [{"respons_Link": respons_Link}, {"link_akses": link_Hash}]}
@@ -174,6 +170,17 @@ def cekReview_local_45(db: Session = Depends(get_db)):
     except Exception as e:
         LogProses(f"gagal menyimpan review: {e}")
         return {"message": "gagal menyimpan review"}
+
+
+@router.post("/local/new_survai")
+def new_survai(data: new_input.inToDataSurvai, db: Session = Depends(get_db)):
+    try:
+        dariUser.simpanSurvai(db, data)
+
+        return {"message": "berhasil menyimpan data"}
+    except Exception as e:
+        LogProses(f"tidak dapat menyimpan data: {e}")
+        return {"message": "tidak dapat menyimpan data"}
 
 
 link_utama = "http://localhost:8000/api/v1/local"
