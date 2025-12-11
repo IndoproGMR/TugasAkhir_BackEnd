@@ -1,16 +1,13 @@
 from hashlib import sha256
-import json
+
 from fastapi import Depends
-import requests
 from sqlalchemy.orm import Session
-import ast
-
-from .baseRouter import *
-
 from UserCode.globalFunction import req_dataTokopedia
+from UserCode.modelsData.modelsCRUD import dariUser
 from UserCode.modelsData.modelsSchemas import new_input
 from UserCode.modelsData.modelsTable import review_rating
-from UserCode.modelsData.modelsCRUD import dariUser
+
+from .baseRouter import *  # type: ignore[assignment]
 
 review_rating.Base.metadata.create_all(bind=engine)
 
@@ -20,14 +17,13 @@ router = APIRouter(
 )
 
 
-
-
 import re
+
 from fastapi import HTTPException
+
 
 @router.post("/new_link")
 def new_link(dataInput: new_input.dariUser, db: Session = Depends(get_db)):
-
     # Regex untuk memvalidasi link produk Tokopedia
     # Format: https://www.tokopedia.com/nama_toko/nama_barang
     pattern = re.compile(
@@ -38,7 +34,7 @@ def new_link(dataInput: new_input.dariUser, db: Session = Depends(get_db)):
     if not pattern.match(dataInput.link):
         raise HTTPException(
             status_code=400,
-            detail="Link Tokopedia tidak valid atau menggunakan short link."
+            detail="Link Tokopedia tidak valid atau menggunakan short link.",
         )
 
     # Hapus query string (misal ?src=topads) agar hanya link utama
@@ -51,12 +47,8 @@ def new_link(dataInput: new_input.dariUser, db: Session = Depends(get_db)):
     respons_cookie = dariUser.simpanCookieToken(db, dataInput.token)
     respons_Link = dariUser.simpanLinkTokopedia(db, formatted_link, link_Hash)
 
-    return {
-        "data": [
-            {"respons_Link": respons_Link},
-            {"link_akses": link_Hash}
-        ]
-    }
+    return {"data": [{"respons_Link": respons_Link}, {"link_akses": link_Hash}]}
+
 
 # @router.post("/new_link")
 # def new_link(dataInput: new_input.dariUser, db: Session = Depends(get_db)):
@@ -69,7 +61,7 @@ def new_link(dataInput: new_input.dariUser, db: Session = Depends(get_db)):
 #     - Input: "https://www.tokopedia.com/nama_toko/nama_barang?query"
 #     - Output: "https://www.tokopedia.com/nama_toko/nama_barang" dan harus ini
 #
-#     ada input link short 
+#     ada input link short
 #     - input: "https://www.tokopedia.com/short"
 #     ini tidak bisa
 #     """

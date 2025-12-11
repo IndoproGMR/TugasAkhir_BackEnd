@@ -96,9 +96,6 @@ app.mount("/asset/js", StaticFiles(directory="UserCode/assets/js"), name="js")
 app.mount("/asset/img", StaticFiles(directory="UserCode/assets/img"), name="img")
 
 origins = [
-    # "http://localhost.tiangolo.com",
-    # "https://localhost.tiangolo.com",
-    # "http://localhost",
     "http://localhost:5173",
     "https://www.indoprogmr.my.id",
     "https://apiba.indoprogmr.my.id",
@@ -119,30 +116,25 @@ app.add_middleware(
 from UserCode.routers import (
     training_dfs,
     user_input,
-    # userViewWeb,
     nodeInputEdit,
     data_stat,
     prosesing_text,
+    feutil,
     data_review,
-    test_cookies,
-    # feutil,
-    # testReq,
 )
 
 
 # INFO Route lokasi
 
 app.include_router(user_input.router)
-# app.include_router(userViewWeb.router)
 app.include_router(nodeInputEdit.router)
 app.include_router(data_stat.router)
 app.include_router(prosesing_text.router)
 app.include_router(data_review.router)
-app.include_router(test_cookies.router)
 
-# app.include_router(feutil.router)
+app.include_router(feutil.router)
 app.include_router(training_dfs.router)
-# app.include_router(testReq.router)
+
 
 # INFO prosess time pada middleware
 
@@ -157,8 +149,8 @@ app.add_middleware(GZipMiddleware)
 async def add_process_time_header(request: Request, call_next):
     start_time = time.time()
     response = await call_next(request)
-    process_time = time.time() - start_time
-    response.headers["X-Process-Time"] = str(process_time)
+    process_time = (time.time() - start_time) * 1000
+    response.headers["X-Process-Time"] = f"{process_time:.4f} ms"
     return response
 
 

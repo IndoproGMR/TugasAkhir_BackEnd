@@ -1,10 +1,10 @@
-import re
 import json
+import re
 import time
 
+from APP.config.log import debugProses
 from sqlalchemy.orm import Session
-
-from UserCode.modelsData.modelsCRUD import review_Prosesing, katagorireview
+from UserCode.modelsData.modelsCRUD import katagorireview, review_Prosesing
 
 
 def stem_word(word):
@@ -113,7 +113,6 @@ def start_DFS(db: Session, data_review: list):
 
         # Proses setiap review dalam kategori saat ini
         for review in remaining_reviews:
-
             # Lakukan analisis DFS untuk review dan node kategori
             result = analyze_review(
                 review["msg_steaming"], root_node, katagori["katagoriReview"]
@@ -121,7 +120,13 @@ def start_DFS(db: Session, data_review: list):
 
             if result["Valid path"]:
                 # Jika valid, tambahkan ke list update
-                update_data.append({"id": review["id"], "katagoriCode": katagori_code})
+                update_data.append(
+                    {
+                        "id": review["id"],
+                        "katagoriCode": katagori_code,
+                        "path": result["Path"],
+                    }
+                )
             else:
                 # Jika tidak valid, proses di kategori berikutnya
                 new_remaining.append(review)
@@ -136,7 +141,12 @@ def start_DFS(db: Session, data_review: list):
     # Handle review yang tidak masuk kategori apapun
     for review in remaining_reviews:
         update_data.append(
-            {"id": review["id"], "katagoriCode": "Z_Z_0"}  # Default kategori
+            {
+                "id": review["id"],
+                "katagoriCode": "Z_Z_0",
+                "path": "$$START$$",
+                # "path": review["Path"],
+            }  # Default kategori
         )
 
     time_End = time.perf_counter()

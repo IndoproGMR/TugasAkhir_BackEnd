@@ -1,3 +1,4 @@
+from APP.config.manager.sqlmanager import Base
 from sqlalchemy import (
     BigInteger,
     Boolean,
@@ -9,10 +10,7 @@ from sqlalchemy import (
     String,
     Text,
 )
-
 from sqlalchemy.sql import func
-
-from APP.config.manager.sqlmanager import Base
 
 
 class katagoriReview(Base):

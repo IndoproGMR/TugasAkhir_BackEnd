@@ -2,10 +2,10 @@ import json
 from typing import List
 
 from APP.config.log import debugProses
-
-from .baseCrud import *
-from UserCode.modelsData.modelsTable import katagori as katagoriTable
 from UserCode.modelsData.modelsSchemas import katagori as katagoriSchema
+from UserCode.modelsData.modelsTable import katagori as katagoriTable
+
+from .baseCrud import Session
 
 
 def katagoriINIT(db: Session, katagoris: List[katagoriSchema.initKatagori]):
@@ -88,7 +88,6 @@ def JsonNodeRaw(db: Session, namaKatagori):
 
 
 def update_Draf(db: Session, datakatagori: katagoriSchema.saveDraf):
-
     # print(datakatagori)
 
     data_update = (

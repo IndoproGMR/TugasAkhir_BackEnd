@@ -1,15 +1,17 @@
-from fastapi import Depends
 import requests
+from fastapi import Depends
 from sqlalchemy.orm import Session
-
-from UserCode.routers.prosesing_text import ProsesWDM
-from .baseRouter import *
 from UserCode.modelsData.modelsCRUD import review_Prosesing, stat_crud
 from UserCode.modelsData.modelsSchemas import stat_review
 from UserCode.modelsData.modelsSchemas.stat_review import (
-    validasi_Review,
+    revalidasi_Review,
+    update_survai_produk,
     validasi_Produk,
+    validasi_Review,
 )
+from UserCode.routers.prosesing_text import ProsesWDM
+
+from .baseRouter import *
 
 router = APIRouter(
     prefix="/api/v1/reviews",
@@ -30,6 +32,7 @@ def reviewTerbaru(banyakData: int, db: Session = Depends(get_db)):
             # thumbnail=item.thumbnail or "http://localhost:8000/asset/img/test_img.png",
             produk_link=item.produk_link or "sedang dalam proses",
             produk_name=item.produk_name or "sedang dalam proses",
+            produk_toko=item.produk_toko or "sedang dalam proses",
             produk_harga=(
                 str(item.produk_harga)
                 if item.produk_harga is not None
@@ -49,6 +52,18 @@ def reviewTerbaru(banyakData: int, db: Session = Depends(get_db)):
 def reviewPerProduk(banyakData: int, db: Session = Depends(get_db)):
     data = review_Prosesing.semuaReviewPerProduk(db, banyakData)
     # print(banyakData)
+    return {"data": data}
+
+
+@router.get("/produkNeedValidasi")
+def produkNeedValidasi(db: Session = Depends(get_db)):
+    data = review_Prosesing.semua_produkPerluValidasi(db)
+    return {"data": data}
+
+
+@router.get("/produkNeedValidasi/review")
+def produkNeedValidasiReview(produk_id: str, db: Session = Depends(get_db)):
+    data = review_Prosesing.semua_reviewPerProduk(db, produk_id)
     return {"data": data}
 
 
@@ -82,7 +97,7 @@ async def validasiproduk(dataInput: validasi_Produk, db: Session = Depends(get_d
         # )
         # response.raise_for_status()
 
-        await ProsesWDM(2,db)
+        await ProsesWDM(2, db)
 
         return {"status": 1}
     except Exception as e:
@@ -91,3 +106,35 @@ async def validasiproduk(dataInput: validasi_Produk, db: Session = Depends(get_d
         raise HTTPException(status_code=404, detail={"status": 0})
 
     return {"message": "hello world"}
+
+
+@router.post("/revalidasi/review")
+def fuck_validasireview(dataInput: revalidasi_Review, db: Session = Depends(get_db)):
+    # debugProses(str(dataInput))
+
+    # debugProses(int(dataInput.isSteamingValid))
+    # return
+    try:
+        review_Prosesing.update_upsValidasiReview(db, dataInput)
+        return {"status": 1}
+        # data = ""
+        # raise HTTPException(status_code=404, detail={"status": 0})
+    except Exception as e:
+        debugProses(str(e))
+        raise HTTPException(status_code=404, detail={"status": 0})
+
+    return {"message": "hello world"}
+
+
+@router.post("/update/survai")
+def update_survai(dataInput: update_survai_produk, db: Session = Depends(get_db)):
+    debugProses(dataInput)
+
+    try:
+        review_Prosesing.update_survai(
+            db, str(dataInput.dataSurvai), dataInput.produk_id
+        )
+        return {"status": 1}
+    except Exception as e:
+        debugProses(str(e))
+        raise HTTPException(status_code=404, detail={"status": 0})

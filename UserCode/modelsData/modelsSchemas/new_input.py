@@ -59,3 +59,9 @@ class inToReviewTable(BaseModel):
 
     # DateTime
     review_create: str
+
+
+class inToDataSurvai(BaseModel):
+    visitorID: str
+    linkProduk: str
+    dataSurvai: str

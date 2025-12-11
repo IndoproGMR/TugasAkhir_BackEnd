@@ -1,3 +1,4 @@
+from APP.config.manager.sqlmanager import Base
 from sqlalchemy import (
     BigInteger,
     Boolean,
@@ -10,8 +11,6 @@ from sqlalchemy import (
     Text,
 )
 from sqlalchemy.sql import func
-
-from APP.config.manager.sqlmanager import Base
 
 
 class index_review_table(Base):
@@ -44,6 +43,7 @@ class index_review_table(Base):
     produk_status = Column(SmallInteger, default=0)
     rekomendasi_text = Column(Text, default="Belum Siap")
     produk_kredibilitas = Column(String(255), default="0")
+    dataSurvai = Column(Text, default="{}")
 
 
 class review_table(Base):

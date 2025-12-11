@@ -1,16 +1,16 @@
 # from dataclasses import asdict
 import json
 from time import time
+from collections import Counter
 
 # from requests.api import get
 
 from APP.config.log import debugProses
 
 
-def get_rekomendasi_text(score: float, no_Reviews:bool) -> str:
+def get_rekomendasi_text(score: float, no_Reviews: bool) -> str:
     if no_Reviews:
-        return "Direkomendasikan dengan Pertimbangan.<>Produk ini belum memiliki review dengan bintang rendah (1–3), sehingga sejauh ini penilaian pengguna cenderung positif."
-
+        return "Direkomendasikan dengan Pertimbangan.<>Produk ini belum memiliki review dengan bintang rendah (1-3), sehingga sejauh ini penilaian pengguna cenderung positif."
 
     if 83.0 <= score <= 88.0:
         return "Tidak Direkomendasikan.<>Produk ini memiliki skor yang sangat rendah dan sebaiknya dihindari."
@@ -21,11 +21,59 @@ def get_rekomendasi_text(score: float, no_Reviews:bool) -> str:
     elif 0.0 <= score <= 25.0:
         return "Direkomendasikan.<>Produk ini memiliki kualitas yang sangat baik berdasarkan skor yang diberikan."
     else:
-        debugProses(score)
+        # debugProses(score)
         # raise ValueError(
         #     "Skor tidak valid. Harap pastikan nilai skor berada antara 0 hingga 88."
         # )
         return "Skor tidak valid.<>Harap pastikan nilai skor berada antara 0 hingga 88."
+
+
+def get_katagori_domain(data_review, data_katagori):
+    # =====================
+    # 📊 Ambil 2 kategori dominan
+    # =====================
+    kategori_counter = Counter(
+        review["review_tergatagorikan"]
+        for review in data_review
+        if review.get("review_tergatagorikan") != "Z_Z_0"
+    )
+
+    # Ambil 2 kategori terbanyak
+    kategori_teratas = [code for code, _ in kategori_counter.most_common(2)]
+
+    # debugProses(kategori_teratas)
+
+    # =====================
+    # 📘 Ambil deskripsi kategori dari data_katagori
+    # =====================
+    deskripsi_kategori = []
+    for kat_code in kategori_teratas:
+        for item in data_katagori:
+            if item["code"] == kat_code:
+                debugProses(kat_code, "kat_code")
+                debugProses(item, "item")
+                deskripsi_kategori.append(
+                    item.get("diskripsi")
+                    # item.get("deskripsi", item.get("nama", kat_code))
+                )
+                break
+
+    debugProses(deskripsi_kategori, "deskripsi_kategori")
+    # Gabungkan deskripsi (jika ada)
+    if deskripsi_kategori:
+        text_kategori = f"Kategori dominan: {', '.join(deskripsi_kategori)}."
+    else:
+        text_kategori = "Belum ada kategori dominan yang terdeteksi."
+
+    # Optional: logging
+    debugProses(
+        {
+            "kategori_teratas": kategori_teratas,
+            "text_kategori": text_kategori,
+        }
+    )
+
+    return text_kategori
 
 
 async def hitung_rata_rata(data_bobot: list) -> float:
@@ -137,21 +185,43 @@ async def algoritma_WDM_produk(
 
     # debugProses(skor)
 
-
-    debugProses(data_review)
+    # debugProses(data_review)
     # [{"id":"0","review_create":"1","review_tergatagorikan":"Z_Z_0","user_isAnon":True,"review_hasImgVid":False}]
     # cek apakah ada review ?
     # bila len data_review hanya ada 1 maka cek apakah ada id 0
-    no_Reviews = False
+    # no_Reviews = False
 
     no_Reviews = False
     if len(data_review) == 1 and str(data_review[0].get("id", "")) == "0":
         no_Reviews = True
 
+    # dapatkan 2 data_katagori terbesar dari perhitungan count pada data_review (review_tergatagorikan yang bukan Z_Z_0)
+    # lalu ambil diskripsi dari data_katagori berdasarkan code dari data_katagori dan data_review
+    # lalu tambahkan mencajadi 1 string
+
     # text_rekomendasi digabung dengan get_rekomendasi_text(skor)
-    text_rekomendasi = (
-        get_rekomendasi_text(skor,no_Reviews) + "<>"
-    )  # ditambah dari diskripsi katagori
+    # text_rekomendasi = (
+    #     get_rekomendasi_text(skor, no_Reviews) + "<>"
+    # )  # ditambah dari diskripsi katagori
     # katagori yang di ambil bukan dari (Z_Z_0) tapi 2 paling besar
 
-    return str(skor), get_rekomendasi_text(skor,no_Reviews)
+    # =====================
+    # 📄 Gabungkan hasil akhir
+    # =====================
+    rekom_text = (
+        get_rekomendasi_text(skor, no_Reviews)
+        + "<>"
+        + get_katagori_domain(data_review, data_katagori)
+    )
+
+    # Optional: logging
+    debugProses(
+        {
+            "skor": skor,
+            "no_Reviews": no_Reviews,
+        }
+    )
+
+    return str(skor), rekom_text
+
+    # return str(skor), get_rekomendasi_text(skor, no_Reviews)

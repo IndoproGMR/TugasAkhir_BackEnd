@@ -1,76 +1,25 @@
-from typing import List
-from fastapi import WebSocket, Response, Form
-from requests import auth
-from .baseRouter import *
 import json
-from UserCode.modelsData.modelsSchemas import feutil
+import re
+from typing import List
+from urllib.parse import urlparse, urlunparse
 
+import httpx
+from fastapi import Depends, Form, HTTPException, Response, WebSocket
+from pydantic import BaseModel
+from sqlalchemy.orm import Session, SessionEvents
+
+# from requests import auth
+from UserCode.globalFunction import algoritma_DFS
+from UserCode.modelsData.modelsSchemas import feutil
+from UserCode.modelsData.modelsSchemas.stat_review import steaming_review
+
+from .baseRouter import *
 
 router = APIRouter(
     # prefix="/",
     tags=["FE Util"],
 )
 
-
-@router.get("/auth/login")
-def login_page():
-
-    # input username tanpa password
-
-    html = """
-    <html>
-    <head>
-        <title>Login</title>
-    </head>
-    <body>
-        <h2>Login</h2>
-        <form method="post" action="/auth/login">
-            <input type="text" name="username" placeholder="Masukkan username" required />
-            <button type="submit">Login</button>
-        </form>
-    </body>
-    </html>
-    """
-
-    return HTMLResponse(html)
-
-
-@router.post("/auth/login")
-def login_logic(username: str = Form(...)):
-
-    redirect_link = f"https://www.indoprogmr.my.id/popup-close?user={username}"
-
-    res = redirect_url(redirect_link, status.HTTP_302_FOUND)
-
-    res.set_cookie(
-        key="auth_token",
-        value="random-jwt-or-session-id",
-        httponly=True,
-        secure=True,
-        samesite="none",
-        domain=".indoprogmr.my.id",
-    )
-
-    res.set_cookie(
-        key="username",
-        value=username,
-        httponly=False,
-        domain=".indoprogmr.my.id",
-        samesite="none",
-        secure=True,
-    )
-
-    return res
-
-
-# # from fastapi import Request
-#
-# @router.get("/auth/me")
-# def get_me(request: Request):
-#     username = request.cookies.get("username")
-#     if username:
-#         return {"username": username}
-#     return {"username": "Anon"}
 
 active_connections: List[WebSocket] = []
 
@@ -125,38 +74,84 @@ async def websocket_endpoint(websocket: WebSocket):
         print("Connection closed")
 
 
-# @router.get("/chat")
-# def chat():
-#     html = """
-#
-# <!DOCTYPE html>
-# <html>
-# <head>
-#     <title>WebSocket Chat</title>
-# </head>
-# <body>
-#     <input id="nama" placeholder="Nama">
-#     <input id="message" placeholder="Pesan">
-#     <button onclick="sendMessage()">Kirim</button>
-#
-#     <div id="chatbox"></div>
-#
-#     <script>
-#         const ws = new WebSocket("ws://localhost:8000/ws");
-#         ws.onmessage = event => {
-#             const chatbox = document.getElementById("chatbox");
-#             chatbox.innerHTML += `<div>${event.data}</div>`;
-#         };
-#
-#         function sendMessage() {
-#             const nama = document.getElementById("nama").value || "Anon";
-#             const message = document.getElementById("message").value;
-#             ws.send(JSON.stringify({ nama, message }));
-#         }
-#     </script>
-# </body>
-# </html>
-#     """
-#     return HTMLResponse(html)
+class ResolveIn(BaseModel):
+    url: str
 
-# return {"message": "hello world"}
+
+def normalize_url(u: str) -> str:
+    parsed = urlparse(u)
+    parsed = parsed._replace(query="")
+    return urlunparse(parsed)
+
+
+async def getTokopediaRedirect(url: str) -> str:
+    """
+    Ambil redirect dari shortlink Tokopedia.
+    Tidak follow_redirects supaya dapat header "Location".
+    """
+    async with httpx.AsyncClient(timeout=10.0, follow_redirects=False) as client:
+        resp = await client.get(url)
+
+        # Jika ada header redirect
+        if "location" in resp.headers:
+            return resp.headers["location"]
+
+        # fallback cari link di body HTML
+        body = resp.text or ""
+        m = re.search(r'href=["\'](https?://[^"\']+)["\']', body)
+        if m:
+            return m.group(1)
+
+        # fallback terakhir → kembalikan URL yang dipanggil
+        return str(resp.url)
+
+
+@router.post("/proxy")
+async def resolve_url(payload: ResolveIn):
+    url = payload.url.strip()
+
+    # ------- 1. Validasi domain Tokopedia -------
+    if "tokopedia.com" not in url:
+        raise HTTPException(
+            status_code=400, detail="Link tidak valid, bukan link Tokopedia"
+        )
+
+    target = ""
+
+    try:
+        parsed = urlparse(url)
+        hostname = parsed.hostname or ""
+
+        # ------- 2. Jika sudah www.tokopedia.com → tidak perlu redirect -------
+        if hostname.startswith("www.tokopedia.com"):
+            target = url
+
+        # ------- 3. Jika short-link (tk.tokopedia.com / t tokopedia dll) → ambil redirect -------
+        else:
+            target = await getTokopediaRedirect(url)
+
+    except httpx.RequestError as e:
+        raise HTTPException(status_code=502, detail=f"Request error: {str(e)}")
+
+    # ------- 4. Normalize URL -------
+    try:
+        final = normalize_url(target)
+    except Exception:
+        final = target
+
+    return {"final": final}
+
+
+class CekDFS(BaseModel):
+    id: str
+    msg_steaming: str
+
+
+@router.post("/cekDFS")
+def cekDFS(payload: CekDFS, db: Session = Depends(get_db)):
+    data = []
+    data.append({"id": payload.id, "msg_steaming": payload.msg_steaming})
+
+    hasil, _, _ = algoritma_DFS.start_DFS(db, data)
+
+    return {"data": hasil}

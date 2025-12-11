@@ -1,12 +1,13 @@
 from operator import or_
 from typing import List
+
+# from APP.config.log import debugProses
 from sqlalchemy import and_
-
-from APP.config.log import debugProses
-from .baseCrud import *
-
-from UserCode.modelsData.modelsTable import review_rating
 from UserCode.modelsData.modelsSchemas import new_input
+from UserCode.modelsData.modelsTable import review_rating
+
+# from UserCode.modelsData.modelsTable.dataSurvai import SurvaiRaw
+from .baseCrud import Session
 
 
 def simpanCookieToken(db: Session, cookieToken: str):
@@ -52,15 +53,15 @@ def simpanIndex(db: Session, link_hash: str, dataIndex: new_input.inToIndexTable
     )
 
     if linkDB:
-        linkDB.produk_id = dataIndex.id_produk
-        linkDB.produk_idToko = dataIndex.id_toko
+        linkDB.produk_id = dataIndex.id_produk  # type: ignore[assignment]
+        linkDB.produk_idToko = dataIndex.id_toko  # type: ignore[assignment]
 
-        linkDB.produk_name = dataIndex.produk_name
-        linkDB.produk_toko = dataIndex.produk_toko
+        linkDB.produk_name = dataIndex.produk_name  # type: ignore[assignment]
+        linkDB.produk_toko = dataIndex.produk_toko  # type: ignore[assignment]
 
-        linkDB.produk_harga = dataIndex.produk_harga
-        linkDB.produk_status = 1
-        linkDB.thumbnail = dataIndex.thumbnail
+        linkDB.produk_harga = dataIndex.produk_harga  # type: ignore[assignment]
+        linkDB.produk_status = 1  # type: ignore[assignment]
+        linkDB.thumbnail = dataIndex.thumbnail  # type: ignore[assignment]
 
         db.commit()
         db.refresh(linkDB)
@@ -93,11 +94,11 @@ def simpanTopic(db: Session, id_produk: str, dataTopic: new_input.inToTopicTable
 
     if existing_topic:
         # Update data yang ada
-        existing_topic.produk_rating = dataTopic.produk_rating
-        existing_topic.totalRating_valid = dataTopic.totalRating_valid
-        existing_topic.totalRating_full = dataTopic.totalRating_full
-        existing_topic.ratingRate = dataTopic.ratingRate
-        existing_topic.topic_Barang = dataTopic.topic_Barang
+        existing_topic.produk_rating = dataTopic.produk_rating  # type: ignore[assignment]
+        existing_topic.totalRating_valid = dataTopic.totalRating_valid  # type: ignore[assignment]
+        existing_topic.totalRating_full = dataTopic.totalRating_full  # type: ignore[assignment]
+        existing_topic.ratingRate = dataTopic.ratingRate  # type: ignore[assignment]
+        existing_topic.topic_Barang = dataTopic.topic_Barang  # type: ignore[assignment]
         # debugProses(existing_topic)
     else:
         # Tambahkan data baru
@@ -137,9 +138,9 @@ def updateIndex_Step2(db: Session, id_produk: str, dataIndex: new_input.inToTopi
     )
 
     if dataID:
-        dataID.produk_rating = dataIndex.produk_rating
-        dataID.totalReview = dataIndex.totalRating_valid
-        dataID.produk_status = 2
+        dataID.produk_rating = dataIndex.produk_rating  # type: ignore[assignment]
+        dataID.totalReview = dataIndex.totalRating_valid  # type: ignore[assignment]
+        dataID.produk_status = 2  # type: ignore[assignment]
         db.commit()
         db.refresh(dataID)
 
@@ -159,19 +160,19 @@ def simpanReviewBarang(db: Session, reviews: List[new_input.inToReviewTable]):
 
         if existing_review:
             # Update data review jika sudah ada
-            existing_review.review_msg = review.review_msg
-            existing_review.review_response = review.review_response
-            existing_review.review_rating = review.review_rating
-            existing_review.review_badRating = review.review_badRating
-            existing_review.review_totalLike = review.review_totalLike
-            existing_review.review_hasImgVid = review.review_hasImgVid
-            existing_review.review_variantName = review.review_variantName
-            existing_review.user_isAnon = review.user_isAnon
-            existing_review.user_fullName = review.user_fullName
-            existing_review.user_stat_id = review.user_stat_id
-            existing_review.user_stat_totalFullReview = review.user_stat_totalFullReview
-            existing_review.user_stat_totalLike = review.user_stat_totalLike
-            existing_review.review_create = review.review_create
+            existing_review.review_msg = review.review_msg  # type: ignore[assignment]
+            existing_review.review_response = review.review_response  # type: ignore[assignment]
+            existing_review.review_rating = review.review_rating  # type: ignore[assignment]
+            existing_review.review_badRating = review.review_badRating  # type: ignore[assignment]
+            existing_review.review_totalLike = review.review_totalLike  # type: ignore[assignment]
+            existing_review.review_hasImgVid = review.review_hasImgVid  # type: ignore[assignment]
+            existing_review.review_variantName = review.review_variantName  # type: ignore[assignment]
+            existing_review.user_isAnon = review.user_isAnon  # type: ignore[assignment]
+            existing_review.user_fullName = review.user_fullName  # type: ignore[assignment]
+            existing_review.user_stat_id = review.user_stat_id  # type: ignore[assignment]
+            existing_review.user_stat_totalFullReview = review.user_stat_totalFullReview  # type: ignore[assignment]
+            existing_review.user_stat_totalLike = review.user_stat_totalLike  # type: ignore[assignment]
+            existing_review.review_create = review.review_create  # type: ignore[assignment]
         else:
             # Tambahkan data review baru
             new_review = review_rating.review_table(
@@ -217,7 +218,7 @@ def updateIndex_Step3(db: Session, id_produk: str):
     )
 
     if dataID:
-        dataID.produk_status = 3
+        dataID.produk_status = 3  # type: ignore[assignment]
         db.commit()
         db.refresh(dataID)
 
@@ -237,19 +238,19 @@ def simpanReviewBarang_temp(db: Session, reviews: List[new_input.inToReviewTable
 
         if existing_review:
             # Update data review jika sudah ada
-            existing_review.review_msg = review.review_msg
-            existing_review.review_response = review.review_response
-            existing_review.review_rating = review.review_rating
-            existing_review.review_badRating = review.review_badRating
-            existing_review.review_totalLike = review.review_totalLike
-            existing_review.review_hasImgVid = review.review_hasImgVid
-            existing_review.review_variantName = review.review_variantName
-            existing_review.user_isAnon = review.user_isAnon
-            existing_review.user_fullName = review.user_fullName
-            existing_review.user_stat_id = review.user_stat_id
-            existing_review.user_stat_totalFullReview = review.user_stat_totalFullReview
-            existing_review.user_stat_totalLike = review.user_stat_totalLike
-            existing_review.review_create = review.review_create
+            existing_review.review_msg = review.review_msg  # type: ignore[assignment]
+            existing_review.review_response = review.review_response  # type: ignore[assignment]
+            existing_review.review_rating = review.review_rating  # type: ignore[assignment]
+            existing_review.review_badRating = review.review_badRating  # type: ignore[assignment]
+            existing_review.review_totalLike = review.review_totalLike  # type: ignore[assignment]
+            existing_review.review_hasImgVid = review.review_hasImgVid  # type: ignore[assignment]
+            existing_review.review_variantName = review.review_variantName  # type: ignore[assignment]
+            existing_review.user_isAnon = review.user_isAnon  # type: ignore[assignment]
+            existing_review.user_fullName = review.user_fullName  # type: ignore[assignment]
+            existing_review.user_stat_id = review.user_stat_id  # type: ignore[assignment]
+            existing_review.user_stat_totalFullReview = review.user_stat_totalFullReview  # type: ignore[assignment]
+            existing_review.user_stat_totalLike = review.user_stat_totalLike  # type: ignore[assignment]
+            existing_review.review_create = review.review_create  # type: ignore[assignment]
         else:
             # Tambahkan data review baru
             new_review = review_rating.tamp_review_table(
@@ -298,9 +299,15 @@ def updateIndex_Step4(db: Session, id_produk: str):
     )
 
     if dataID:
-        dataID.produk_status = 4
+        dataID.produk_status = 4  # type: ignore[assignment]
         db.commit()
         db.refresh(dataID)
 
         return "berhasil update index"
     return "tidak ada index yang harus di update"
+
+
+def simpanSurvai(db: Session, data: new_input.inToDataSurvai):
+    print(data)
+    return None
+    # dataraw = db.query(dataSurvai.SurvaiRaw)

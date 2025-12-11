@@ -1,11 +1,10 @@
 import json
-from sqlalchemy import desc
-from sqlalchemy.orm import Session
 
 from APP.config.log import debugProses
-from UserCode.modelsData.modelsTable import review_rating
-
+from sqlalchemy import desc
+from sqlalchemy.orm import Session
 from UserCode.modelsData.modelsSchemas import stat_review
+from UserCode.modelsData.modelsTable import review_rating
 
 
 def latest_reviews(db: Session, jumlah: int = 10):
@@ -56,6 +55,9 @@ def dataProduk(db: Session, kodeAkses: str):
             "totalRating_valid": "0",
             "totalRating_full": "0",
             "kredibitasProduk": "0",
+            "produk_id": "0",
+            "tervalidasi": "0",
+            "dataSurvai": "{}",
         }, 0
 
     index_data, topic_data = data
@@ -74,6 +76,9 @@ def dataProduk(db: Session, kodeAkses: str):
         "totalRating_valid": topic_data.totalRating_valid,
         "totalRating_full": topic_data.totalRating_full,
         "kredibitasProduk": str(index_data.produk_kredibilitas),
+        "produk_id": index_data.produk_id,
+        "tervalidasi": 1 if index_data.produk_status == 7 else 0,
+        "dataSurvai": index_data.dataSurvai,
     }
 
     return result, index_data.produk_id
@@ -92,6 +97,7 @@ def dataProduk_review(db: Session, produkId: str):
         result.append(
             {
                 "review_msg": str(item.review_msg or ""),
+                "review_msg_steaming": str(item.review_msg_steaming or ""),
                 "review_response": str(item.review_response or ""),
                 "review_rating": str(item.review_rating or "0"),
                 "review_totalLike": str(item.review_totalLike or "0"),
@@ -100,12 +106,11 @@ def dataProduk_review(db: Session, produkId: str):
                 "review_create": str(item.review_create),  # Jika timestamp (int)
                 "review_tergatagorikan": str(item.review_tergatagorikan or ""),
                 "review_skor": str(item.review_kredibilitas),
+                "review_id": str(item.review_id),
             }
         )
 
     return result
-
-
 
 
 def dataProduk_review45(db: Session, produkId: str):

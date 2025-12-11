@@ -1,8 +1,8 @@
-from time import sleep
-from sqlalchemy.orm import Session, query
 from APP.config.log import debugProses
-from UserCode.modelsData.modelsTable import review_rating
+from sqlalchemy import asc, func
+from sqlalchemy.orm import Session
 from UserCode.modelsData.modelsSchemas import stat_review
+from UserCode.modelsData.modelsTable import review_rating
 
 # status tahapan
 tahap_1_produk = 4
@@ -55,13 +55,13 @@ async def review_update_steaming(
     for data in data_review:
         existing = (
             db.query(review_rating.review_table)
-            .filter(review_rating.review_table.review_id == data["id"])
+            .filter(review_rating.review_table.review_id == data["id"])  # type: ignore[assignment]
             .first()
         )
 
         if existing:
-            existing.review_msg_steaming = data["msg"]
-            existing.review_status = 1
+            existing.review_msg_steaming = data["msg"]  # type: ignore[assignment]
+            existing.review_status = 1  # type: ignore[assignment]
         else:
             continue
         # addUpdate = review_rating.review_table(
@@ -91,7 +91,10 @@ def review_status_1(db: Session):
 
 
 def review_status_all(
-    db: Session, limit: int = 1000, produk_id: str = None, terValidasi: bool = False
+    db: Session,
+    limit: int = 1000,
+    produk_id: str | None = None,
+    terValidasi: bool = False,
 ):
     data_db = db.query(review_rating.review_table)
 
@@ -226,14 +229,9 @@ def cek_force(db: Session, data_produkid: str):
 
     return data is not None
 
-    if data:
-        return True
-    return False
-
 
 # WDM REVIEW
 async def force_reviewUntukWDM(db: Session, data_produkid: str):
-
     data_review = db.query(review_rating.review_table)
 
     data_review_raw = []
@@ -301,7 +299,7 @@ async def update_SkorKredibilitas_Review(db: Session, data: list, tahap: int):
 
         if review:
             review.review_kredibilitas = skor
-            review.review_status = status_baru
+            review.review_status = status_baru  # type: ignore[assignment]
 
     db.commit()
 
@@ -342,6 +340,8 @@ async def semua_produkUntukWDM(db: Session, tahap: int, produk_id: str):
         .filter(review_rating.topic_table.produk_id == produk_id)
         .first()
     )
+    if data_topic is None:
+        return None  # atau raise error
 
     return data_topic.ratingRate
 
@@ -353,6 +353,8 @@ async def force_produkUntukWDM(db: Session, produk_id: str):
         .filter(review_rating.topic_table.produk_id == produk_id)
         .first()
     )
+    if data_topic is None:
+        return None  # atau raise error
 
     return data_topic.ratingRate
 
@@ -390,7 +392,6 @@ async def update_SkorKredibilitas_Produk(
 async def force_update_SkorKredibilitas_Produk(
     db: Session, produk_id: str, skor: str, rekomendasi_text: str
 ):
-
     # return
 
     db.query(review_rating.index_review_table).filter(
@@ -406,6 +407,100 @@ async def force_update_SkorKredibilitas_Produk(
 
 
 # Validasi
+def semua_produkPerluValidasi(db: Session):
+    result = (
+        db.query(
+            review_rating.index_review_table.produk_id,
+            review_rating.index_review_table.produk_name,
+            func.count(review_rating.review_table.review_id).label("banyakReview"),
+        )
+        .outerjoin(
+            review_rating.review_table,
+            (
+                review_rating.index_review_table.produk_id
+                == review_rating.review_table.produk_id
+            )
+            & (review_rating.review_table.review_status == 3),
+        )
+        .filter(review_rating.index_review_table.produk_status == 5)
+        .group_by(
+            review_rating.index_review_table.produk_id,
+            review_rating.index_review_table.produk_name,
+        )
+        .order_by(
+            asc("banyakReview"), review_rating.index_review_table.req_create.desc()
+        )
+        .all()
+    )
+
+    # Bentuk data hasilnya
+    data = [
+        {
+            "produk_id": row.produk_id,
+            "produk_name": row.produk_name,
+            "banyakReview": row.banyakReview,
+        }
+        for row in result
+    ]
+
+    return data
+
+
+def semua_reviewPerProduk(db: Session, produk_id: str):
+    data_produk = (
+        db.query(review_rating.index_review_table)
+        .filter(
+            (review_rating.index_review_table.produk_status == 5)
+            & (review_rating.index_review_table.produk_id == produk_id)
+        )
+        .order_by(review_rating.index_review_table.req_create.desc())
+        .all()
+    )
+
+    data = []
+
+    # perProduk
+    for isi in data_produk:
+        reviewList = []
+
+        # ini untuk semua review bedasarkan id produk
+        data_review = (
+            db.query(review_rating.review_table)
+            .filter(review_rating.review_table.produk_id == isi.produk_id)
+            .filter(review_rating.review_table.review_status == 3)
+            .order_by(review_rating.review_table.review_create.desc())
+            .all()
+        )
+
+        for isiReview in data_review:
+            reviewList.append(
+                {
+                    "review_id": isiReview.review_id,
+                    "user_isAnon": isiReview.user_isAnon,
+                    "user_fullName": isiReview.user_fullName,
+                    "review_create": isiReview.review_create,
+                    "review_tergatagorikan": isiReview.review_tergatagorikan,
+                    "review_respond": isiReview.review_response,
+                    "review_msg_steaming": isiReview.review_msg_steaming,
+                    "review_msg": isiReview.review_msg,
+                }
+            )
+
+        # ini untuk data semuanya
+        data.append(
+            {
+                "produk_id": isi.produk_id,
+                "produk_name": isi.produk_name,
+                "link_akses": isi.link_akses,
+                "rekomendasi_text": isi.rekomendasi_text,
+                "banyakReview": len(data_review),
+                "List_review": reviewList,
+            }
+        )
+
+    return data
+
+
 def semuaReviewPerProduk(db: Session, banyakProduk: int):
     data_produk = (
         db.query(review_rating.index_review_table)
@@ -482,6 +577,29 @@ def update_validasiReview(db: Session, dataInput: stat_review.validasi_Review):
         raise e
 
 
+def update_upsValidasiReview(db: Session, dataInput: stat_review.revalidasi_Review):
+    debugProses(dataInput)
+
+    try:
+        # dbProduk.query(review_rating.index_review_table).filter(
+        #     review_rating.index_review_table.produk_id
+        # )
+
+        db.query(review_rating.review_table).filter(
+            review_rating.review_table.review_id == dataInput.review_id
+        ).filter(review_rating.review_table.review_status == 5).update(
+            {
+                "review_tergatagorikan": dataInput.klasifikasi_code,
+                "review_status": 5,  # Update status menjadi processed
+            }
+        )
+
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise e
+
+
 def update_validasiProduk(db: Session, dataInput: stat_review.validasi_Produk):
     try:
         # Ambil semua review dengan produk_id tertentu yang BELUM selesai
@@ -509,6 +627,17 @@ def update_validasiProduk(db: Session, dataInput: stat_review.validasi_Produk):
                 .update({"produk_status": 6})
             )
 
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise e
+
+
+def update_survai(db: Session, dataInput: str, produk_id: str):
+    try:
+        db.query(review_rating.index_review_table).filter(
+            review_rating.index_review_table.produk_id == produk_id
+        ).update({"dataSurvai": str(dataInput)})
         db.commit()
     except Exception as e:
         db.rollback()

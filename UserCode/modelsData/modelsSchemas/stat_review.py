@@ -7,6 +7,7 @@ class produk_componnet(BaseModel):
 
     produk_link: str
     produk_name: str
+    produk_toko: str
     produk_harga: str
 
     rekomendasi_text: str
@@ -27,6 +28,7 @@ class produk_DataIndex(BaseModel):
 
     rekomendasi_text: str
     req_update: str
+    dataSurvai: str
 
     # topic_table
     totalRating_valid: str
@@ -49,15 +51,27 @@ class steaming_review(BaseModel):
     id: str
     msg: str
 
+
 class validasi_Review(BaseModel):
     review_id: str
     isSteamingValid: bool
     klasifikasi_code: str
 
+
+class revalidasi_Review(BaseModel):
+    review_id: str
+    klasifikasi_code: str
+
+
+class update_survai_produk(BaseModel):
+    produk_id: str
+    dataSurvai: str
+
+
 class validasi_Produk(BaseModel):
-    produk_id:str
+    produk_id: str
 
 
 class katagori_review(BaseModel):
-    id:str
-    katagoriCode:str
+    id: str
+    katagoriCode: str
