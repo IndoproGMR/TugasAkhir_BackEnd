@@ -1,4 +1,12 @@
+from typing import Any
+
 from pydantic import BaseModel
+
+
+class rawKatagori(BaseModel):
+    katagoriReview: str
+    node: Any
+    katagoriCode: str
 
 
 class initKatagori(BaseModel):

@@ -50,20 +50,35 @@ def semuaKatagori(db: Session):
     return dataUntukPencarian, data
 
 
+# def semuaNodeKatari(db: Session) -> list[katagoriSchema.rawKatagori]:
 def semuaNodeKatari(db: Session):
     data_raw = db.query(katagoriTable.katagoriReview).all()
 
-    data = []
-    for katagori in data_raw:
-        data.append(
-            {
-                "katagoriReview": katagori.katagoriReview,
-                "node": json.loads(katagori.jsonCompiled),
-                "katagoriCode": katagori.katagoriCode,
-            }
-        )
+    # lama dan berjalan
+    # data:list[katagoriSchema.rawKatagori] = []
+    # data = []
+    # for katagori in data_raw:
+    #     data.append(
+    #         {
+    #             "katagoriReview": katagori.katagoriReview,
+    #             "node": json.loads(katagori.jsonCompiled),
+    #             "katagoriCode": katagori.katagoriCode,
+    #         }
+    #     )
 
-    return data
+    # print(data_raw)
+
+    # return data
+
+    # baru dan ini bermasalah
+    return [
+        katagoriSchema.rawKatagori(
+            katagoriReview=katagori.katagoriReview,  # pyright: ignore[reportArgumentType]
+            node=json.loads(katagori.jsonCompiled),  # pyright: ignore[reportArgumentType]
+            katagoriCode=katagori.katagoriCode,  # pyright: ignore[reportArgumentType]
+        )
+        for katagori in data_raw
+    ]
 
 
 def cekNodeProduction(db: Session, namaKatagori: str):

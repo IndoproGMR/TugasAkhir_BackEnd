@@ -1,7 +1,10 @@
+from curses import raw
+
 from APP.config.log import debugProses
 from sqlalchemy import asc, func
 from sqlalchemy.orm import Session
 from UserCode.modelsData.modelsSchemas import stat_review
+from UserCode.modelsData.modelsSchemas.skemaDFS import rawReview
 from UserCode.modelsData.modelsTable import review_rating
 
 # status tahapan
@@ -95,7 +98,7 @@ def review_status_all(
     limit: int = 1000,
     produk_id: str | None = None,
     terValidasi: bool = False,
-):
+) -> list[rawReview]:
     data_db = db.query(review_rating.review_table)
 
     if produk_id:
@@ -113,7 +116,17 @@ def review_status_all(
     else:
         data_raw = data_db.limit(limit).all()
 
-    data = []
+    data: list[rawReview] = []
+
+    return [
+        rawReview(
+            id=review.review_id,  # pyright: ignore[reportArgumentType]
+            msg_steaming=review.review_msg_steaming,  # pyright: ignore[reportArgumentType]
+            katagoriCode=review.review_tergatagorikan,  # pyright: ignore[reportArgumentType]
+        )
+        for review in data_raw
+    ]
+
     for review in data_raw:
         data.append(
             {
@@ -326,14 +339,14 @@ async def force_update_SkorKredibilitas_Review(db: Session, data: list):
 
 # WDM PRODUK
 async def semua_produkUntukWDM(db: Session, tahap: int, produk_id: str):
-    if tahap == 1:
-        status_lama = tahap_1_produk
-    elif tahap == 2:
-        status_lama = tahap_2_produk
-    else:
-        raise ValueError(f"Tahap tidak sesuai: {tahap}")
+    # if tahap == 1:
+    #     status_lama = tahap_1_produk
+    # elif tahap == 2:
+    #     status_lama = tahap_2_produk
+    # else:
+    #     raise ValueError(f"Tahap tidak sesuai: {tahap}")
 
-    status_baru = status_lama + 1
+    # status_baru = status_lama + 1
 
     data_topic = (
         db.query(review_rating.topic_table)

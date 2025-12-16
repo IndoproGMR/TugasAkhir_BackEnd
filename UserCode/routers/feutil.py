@@ -4,18 +4,19 @@ from typing import List
 from urllib.parse import urlparse, urlunparse
 
 import httpx
-from fastapi import Depends, Form, HTTPException, Response, WebSocket
+from fastapi import Depends, HTTPException, WebSocket
 from pydantic import BaseModel
-from sqlalchemy.orm import Session, SessionEvents
-
-# from requests import auth
+from sqlalchemy.orm import Session
 from UserCode.globalFunction import algoritma_DFS
 from UserCode.modelsData.modelsSchemas import feutil
-from UserCode.modelsData.modelsSchemas.stat_review import steaming_review
 
-from .baseRouter import *
+# from UserCode.modelsData.modelsSchemas.stat_review import steaming_review
+# from requests import auth
+from UserCode.modelsData.modelsSchemas.skemaDFS import rawReview
 
-router = APIRouter(
+from .baseRouter import *  # noqa: F403
+
+router = APIRouter(  # noqa: F405
     # prefix="/",
     tags=["FE Util"],
 )
@@ -148,10 +149,13 @@ class CekDFS(BaseModel):
 
 
 @router.post("/cekDFS")
-def cekDFS(payload: CekDFS, db: Session = Depends(get_db)):
-    data = []
-    data.append({"id": payload.id, "msg_steaming": payload.msg_steaming})
+def cekDFS(payload: CekDFS, db: Session = Depends(get_db)):  # noqa: F405
+    # data = []
+    # data.append({"id": payload.id, "msg_steaming": payload.msg_steaming})
 
-    hasil, _, _ = algoritma_DFS.start_DFS(db, data)
+    hasil, _, _ = algoritma_DFS.start_DFS(
+        db,
+        [rawReview(id=payload.id, msg_steaming=payload.msg_steaming, katagoriCode="")],
+    )
 
     return {"data": hasil}

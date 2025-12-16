@@ -1,10 +1,9 @@
-import json
 import re
 import time
 
-from APP.config.log import debugProses
 from sqlalchemy.orm import Session
-from UserCode.modelsData.modelsCRUD import katagorireview, review_Prosesing
+from UserCode.modelsData.modelsCRUD import katagorireview
+from UserCode.modelsData.modelsSchemas.skemaDFS import hasilDFS, rawReview
 
 
 def stem_word(word):
@@ -47,7 +46,7 @@ def find_nodes_in_window(window, all_nodes):
     nodes = []
     max_length = max(len(node.split()) for node in all_nodes) if all_nodes else 1
     for i in range(len(window)):
-        for l in range(1, max_length + 1):
+        for l in range(1, max_length + 1):  # noqa: E741
             if i + l > len(window):
                 continue
             candidate = " ".join(window[i : i + l])
@@ -92,65 +91,66 @@ def dfs(current_node, current_end, nodes_sorted, node_data, path, katagori):
     return None
 
 
-def start_DFS(db: Session, data_review: list):
-    # Ambil semua data kategori beserta node dan kodenya
+def start_DFS(
+    db: Session,
+    data_review: list[rawReview],
+) -> tuple[list[hasilDFS], list[rawReview], float]:
+    """
+    Menjalankan DFS classification terhadap review berdasarkan urutan kategori.
+    Mengembalikan:
+    - hasil DFS
+    - review yang tidak terklasifikasi
+    - waktu eksekusi (detik)
+    """
+
     data_katagori = katagorireview.semuaNodeKatari(db)
 
-    time_Start = time.perf_counter()
-    # Siapkan list untuk menyimpan hasil update
-    update_data = []
+    start_time = time.perf_counter()
 
-    # Inisialisasi daftar review yang belum terproses
-    remaining_reviews = data_review.copy()
+    results: list[hasilDFS] = []
+    remaining_reviews: list[rawReview] = list(data_review)
 
-    # Proses setiap kategori secara berurutan
     for katagori in data_katagori:
-        # print(katagori)
+        next_remaining: list[rawReview] = []
 
-        new_remaining = []
-        katagori_code = katagori["katagoriCode"]
-        root_node = katagori["node"]
+        katagori_code = katagori.katagoriCode
+        root_node = katagori.node
 
-        # Proses setiap review dalam kategori saat ini
         for review in remaining_reviews:
-            # Lakukan analisis DFS untuk review dan node kategori
             result = analyze_review(
-                review["msg_steaming"], root_node, katagori["katagoriReview"]
+                review.msg_steaming,
+                root_node,
+                katagori.katagoriReview,
             )
 
-            if result["Valid path"]:
-                # Jika valid, tambahkan ke list update
-                update_data.append(
-                    {
-                        "id": review["id"],
-                        "katagoriCode": katagori_code,
-                        "path": result["Path"],
-                    }
+            if result.get("Valid path"):
+                results.append(
+                    hasilDFS(
+                        id=review.id,
+                        katagoriCode=katagori_code,
+                        path=result.get("Path", ""),
+                        review=result.get("Review", ""),
+                    )
                 )
             else:
-                # Jika tidak valid, proses di kategori berikutnya
-                new_remaining.append(review)
+                next_remaining.append(review)
 
-        # Update daftar review yang belum terproses
-        remaining_reviews = new_remaining
+        remaining_reviews = next_remaining
 
-        # Hentikan jika semua review sudah terproses
         if not remaining_reviews:
             break
 
-    # Handle review yang tidak masuk kategori apapun
+    # Review yang tidak masuk kategori manapun
     for review in remaining_reviews:
-        update_data.append(
-            {
-                "id": review["id"],
-                "katagoriCode": "Z_Z_0",
-                "path": "$$START$$",
-                # "path": review["Path"],
-            }  # Default kategori
+        results.append(
+            hasilDFS(
+                id=review.id,
+                katagoriCode="Z_Z_0",
+                path="$$START$$",
+                review="",
+            )
         )
 
-    time_End = time.perf_counter()
+    elapsed_time = time.perf_counter() - start_time
 
-    time_elapsed = time_End - time_Start
-
-    return update_data, remaining_reviews, time_elapsed
+    return results, remaining_reviews, elapsed_time
