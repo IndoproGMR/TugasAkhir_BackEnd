@@ -1,5 +1,3 @@
-from curses import raw
-
 from APP.config.log import debugProses
 from sqlalchemy import asc, func
 from sqlalchemy.orm import Session

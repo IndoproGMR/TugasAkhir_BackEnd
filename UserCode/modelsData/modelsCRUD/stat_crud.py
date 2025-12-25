@@ -1,9 +1,5 @@
-import json
-
-from APP.config.log import debugProses
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
-from UserCode.modelsData.modelsSchemas import stat_review
 from UserCode.modelsData.modelsTable import review_rating
 
 
@@ -136,3 +132,11 @@ def dataProduk_review45(db: Session, produkId: str):
         )
 
     return result
+
+
+def dataReviewByID(db: Session, reviewID: str) -> review_rating.review_table:
+    return (
+        db.query(review_rating.review_table)
+        .filter(review_rating.review_table.review_id == reviewID)
+        .first()
+    )

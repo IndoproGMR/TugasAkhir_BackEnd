@@ -1,7 +1,7 @@
 import json
 from typing import List
 
-from APP.config.log import debugProses
+# from APP.config.log import debugProses
 from UserCode.modelsData.modelsSchemas import katagori as katagoriSchema
 from UserCode.modelsData.modelsTable import katagori as katagoriTable
 

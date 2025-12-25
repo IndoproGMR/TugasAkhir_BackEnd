@@ -2,14 +2,12 @@
 
 # System {{{
 
-from sqlalchemy.orm import Session
-
 # from APP.models.modelsTable import Demo as mTDemo
 # from APP.models.modelsSchemas import Demo as mSDemo
-
-
 import time
 from datetime import datetime
+
+from sqlalchemy.orm import Session  # pyright: ignore[reportUnusedImport]
 
 
 def getUnixTimeStamp():

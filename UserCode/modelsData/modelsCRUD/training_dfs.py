@@ -1,7 +1,5 @@
+from sqlalchemy import case, func
 from sqlalchemy.orm import Session
-from sqlalchemy import func, case
-
-from APP.config.log import debugProses
 from UserCode.modelsData.modelsTable.review_rating import review_table
 
 

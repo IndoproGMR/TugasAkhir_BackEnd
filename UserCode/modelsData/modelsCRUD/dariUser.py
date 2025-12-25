@@ -1,12 +1,10 @@
 from operator import or_
 from typing import List
 
-# from APP.config.log import debugProses
 from sqlalchemy import and_
 from UserCode.modelsData.modelsSchemas import new_input
 from UserCode.modelsData.modelsTable import dataSurvai, review_rating
 
-# from UserCode.modelsData.modelsTable.dataSurvai import SurvaiRaw
 from .baseCrud import Session
 
 
