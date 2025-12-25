@@ -1,4 +1,3 @@
-import requests
 from fastapi import Depends
 from sqlalchemy.orm import Session
 from UserCode.modelsData.modelsCRUD import review_Prosesing, stat_crud
@@ -11,16 +10,16 @@ from UserCode.modelsData.modelsSchemas.stat_review import (
 )
 from UserCode.routers.prosesing_text import ProsesWDM
 
-from .baseRouter import *
+from .baseRouter import *  # noqa: F403
 
-router = APIRouter(
+router = APIRouter(  # noqa: F405
     prefix="/api/v1/reviews",
     tags=["Review"],
 )
 
 
 @router.get("/latest/{banyakData}")
-def reviewTerbaru(banyakData: int, db: Session = Depends(get_db)):
+def reviewTerbaru(banyakData: int, db: Session = Depends(get_db)):  # noqa: F405
     data = stat_crud.latest_reviews(db, banyakData)
 
     result = []
@@ -30,15 +29,15 @@ def reviewTerbaru(banyakData: int, db: Session = Depends(get_db)):
             link_akses=str(item.link_akses),
             thumbnail="http://localhost:8000/asset/img/test_img.png",
             # thumbnail=item.thumbnail or "http://localhost:8000/asset/img/test_img.png",
-            produk_link=item.produk_link or "sedang dalam proses",
-            produk_name=item.produk_name or "sedang dalam proses",
-            produk_toko=item.produk_toko or "sedang dalam proses",
+            produk_link=item.produk_link or str("sedang dalam proses"),  # pyright: ignore[reportArgumentType]
+            produk_name=item.produk_name or str("sedang dalam proses"),  # pyright: ignore[reportArgumentType]
+            produk_toko=item.produk_toko or str("sedang dalam proses"),  # pyright: ignore[reportArgumentType]
             produk_harga=(
                 str(item.produk_harga)
                 if item.produk_harga is not None
                 else "belum siap"
             ),
-            rekomendasi_text=item.rekomendasi_text or "Z_Z_0",
+            rekomendasi_text=item.rekomendasi_text or str("Z_Z_0"),  # pyright: ignore[reportArgumentType]
             req_update=str(item.req_update),
             produk_rating=str(item.produk_rating),
         )
@@ -49,26 +48,26 @@ def reviewTerbaru(banyakData: int, db: Session = Depends(get_db)):
 
 
 @router.get("/perProduk/{banyakData}")
-def reviewPerProduk(banyakData: int, db: Session = Depends(get_db)):
+def reviewPerProduk(banyakData: int, db: Session = Depends(get_db)):  # noqa: F405
     data = review_Prosesing.semuaReviewPerProduk(db, banyakData)
     # print(banyakData)
     return {"data": data}
 
 
 @router.get("/produkNeedValidasi")
-def produkNeedValidasi(db: Session = Depends(get_db)):
+def produkNeedValidasi(db: Session = Depends(get_db)):  # noqa: F405
     data = review_Prosesing.semua_produkPerluValidasi(db)
     return {"data": data}
 
 
 @router.get("/produkNeedValidasi/review")
-def produkNeedValidasiReview(produk_id: str, db: Session = Depends(get_db)):
+def produkNeedValidasiReview(produk_id: str, db: Session = Depends(get_db)):  # noqa: F405
     data = review_Prosesing.semua_reviewPerProduk(db, produk_id)
     return {"data": data}
 
 
 @router.post("/validasi/review")
-def validasireview(dataInput: validasi_Review, db: Session = Depends(get_db)):
+def validasireview(dataInput: validasi_Review, db: Session = Depends(get_db)):  # noqa: F405
     # debugProses(str(dataInput))
 
     # debugProses(int(dataInput.isSteamingValid))
@@ -79,15 +78,16 @@ def validasireview(dataInput: validasi_Review, db: Session = Depends(get_db)):
         # data = ""
         # raise HTTPException(status_code=404, detail={"status": 0})
     except Exception as e:
-        debugProses(str(e))
-        raise HTTPException(status_code=404, detail={"status": 0})
+        debugProses(str(e))  # noqa: F405
+        return {"status": 0}
+        # raise HTTPException(status_code=404, detail={"status": 0})
 
-    return {"message": "hello world"}
+    # return {"message": "hello world"}
 
 
 @router.post("/validasi/produk")
-async def validasiproduk(dataInput: validasi_Produk, db: Session = Depends(get_db)):
-    debugProses(str(dataInput))
+async def validasiproduk(dataInput: validasi_Produk, db: Session = Depends(get_db)):  # noqa: F405
+    # debugProses(str(dataInput))
 
     try:
         review_Prosesing.update_validasiProduk(db, dataInput)
@@ -101,15 +101,15 @@ async def validasiproduk(dataInput: validasi_Produk, db: Session = Depends(get_d
 
         return {"status": 1}
     except Exception as e:
-        debugProses(str(e))
+        debugProses(str(e))  # noqa: F405
         return {"status": 0}
-        raise HTTPException(status_code=404, detail={"status": 0})
+        # raise HTTPException(status_code=404, detail={"status": 0})
 
-    return {"message": "hello world"}
+    # return {"message": "hello world"}
 
 
 @router.post("/revalidasi/review")
-def fuck_validasireview(dataInput: revalidasi_Review, db: Session = Depends(get_db)):
+def fuck_validasireview(dataInput: revalidasi_Review, db: Session = Depends(get_db)):  # noqa: F405
     # debugProses(str(dataInput))
 
     # debugProses(int(dataInput.isSteamingValid))
@@ -120,15 +120,16 @@ def fuck_validasireview(dataInput: revalidasi_Review, db: Session = Depends(get_
         # data = ""
         # raise HTTPException(status_code=404, detail={"status": 0})
     except Exception as e:
-        debugProses(str(e))
-        raise HTTPException(status_code=404, detail={"status": 0})
+        debugProses(str(e))  # noqa: F405
+        return {"status": 0}
+        # raise HTTPException(status_code=404, detail={"status": 0})
 
-    return {"message": "hello world"}
+    # return {"message": "hello world"}
 
 
 @router.post("/update/survai")
-def update_survai(dataInput: update_survai_produk, db: Session = Depends(get_db)):
-    debugProses(dataInput)
+def update_survai(dataInput: update_survai_produk, db: Session = Depends(get_db)):  # noqa: F405
+    # debugProses(dataInput)
 
     try:
         review_Prosesing.update_survai(
@@ -136,5 +137,15 @@ def update_survai(dataInput: update_survai_produk, db: Session = Depends(get_db)
         )
         return {"status": 1}
     except Exception as e:
-        debugProses(str(e))
-        raise HTTPException(status_code=404, detail={"status": 0})
+        debugProses(str(e))  # noqa: F405
+        return {"status": 0}
+        # raise HTTPException(status_code=404, detail={"status": 0})
+
+
+@router.get("/{reviewID}")
+def fullReview(reviewID: str, db: Session = Depends(get_db)):  # noqa: F405
+    try:
+        return {"data": stat_crud.dataReviewByID(db, reviewID)}
+    except Exception as e:
+        debugProses(str(e))  # noqa: F405
+        return {"data": {}}
