@@ -5,22 +5,18 @@
 import platform
 import sys
 
+from APP.config.dotenvfile import GetEnv
 from APP.config.log import LogProses
 
 # }}}
-
 # @INFO
-
 # System {{{
 # INFO import packed
-
 from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import RedirectResponse
 from fastapi.exceptions import HTTPException
-
-from APP.config.dotenvfile import GetEnv
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 
 async def not_found_error(request: Request, exc: HTTPException):
@@ -57,8 +53,8 @@ async def health_check():
 # userCode {{{
 
 
-from APP.config.utility.cron import scheduler
-from APP.config.manager import filemanager
+from APP.config.manager import filemanager  # noqa: E402
+from APP.config.utility.cron import scheduler  # noqa: E402
 
 fileproses = filemanager.create("")
 
@@ -113,16 +109,17 @@ app.add_middleware(
 
 # INFO add more Route
 
-from UserCode.routers import (
+from UserCode.routers import (  # noqa: E402
+    data_produk,
+    data_review,
+    data_stat,
+    data_validasi,
+    feutil,
+    nodeInputEdit,
+    prosesing_text,
     training_dfs,
     user_input,
-    nodeInputEdit,
-    data_stat,
-    prosesing_text,
-    feutil,
-    data_review,
 )
-
 
 # INFO Route lokasi
 
@@ -131,6 +128,8 @@ app.include_router(nodeInputEdit.router)
 app.include_router(data_stat.router)
 app.include_router(prosesing_text.router)
 app.include_router(data_review.router)
+app.include_router(data_produk.router)
+app.include_router(data_validasi.router)
 
 app.include_router(feutil.router)
 app.include_router(training_dfs.router)
@@ -138,9 +137,9 @@ app.include_router(training_dfs.router)
 
 # INFO prosess time pada middleware
 
-import time
+import time  # noqa: E402
 
-from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
 
 app.add_middleware(GZipMiddleware)
 

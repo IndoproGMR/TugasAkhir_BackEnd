@@ -96,6 +96,7 @@ def review_status_all(
     limit: int = 1000,
     produk_id: str | None = None,
     terValidasi: bool = False,
+    # isSteamingCorrenk:bool = False,
 ) -> list[rawReview]:
     data_db = db.query(review_rating.review_table)
 
@@ -108,7 +109,8 @@ def review_status_all(
 
     elif terValidasi:
         data_raw = data_db.filter(
-            review_rating.review_table.review_status.in_([4, 5])
+            review_rating.review_table.review_status.in_([4, 5]),
+            # review_rating.review_table.review_isSteamingValid == 1,
         ).all()
 
     else:

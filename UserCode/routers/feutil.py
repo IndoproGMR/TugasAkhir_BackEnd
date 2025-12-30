@@ -8,9 +8,9 @@ from fastapi import Depends, HTTPException, WebSocket
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from UserCode.globalFunction import algoritma_DFS
+from UserCode.modelsData.modelsCRUD.stat_crud import getAksesLinkByID
 from UserCode.modelsData.modelsSchemas import feutil
 
-# from UserCode.modelsData.modelsSchemas.stat_review import steaming_review
 # from requests import auth
 from UserCode.modelsData.modelsSchemas.skemaDFS import rawReview
 
@@ -32,7 +32,7 @@ async def broadcast(message: str):
         try:
             await connection.send_text(message)
         except Exception as e:
-            debugProses(f"Broadcast error: {e}")
+            debugProses(f"Broadcast error: {e}")  # noqa: F405
             disconnected.append(connection)
 
     # Hapus koneksi yang sudah mati
@@ -51,7 +51,7 @@ async def websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             data = await websocket.receive_text()
-            debugProses(data)
+            debugProses(data)  # noqa: F405
 
             try:
                 # Validasi input JSON dengan Pydantic
@@ -159,3 +159,8 @@ def cekDFS(payload: CekDFS, db: Session = Depends(get_db)):  # noqa: F405
     )
 
     return {"data": hasil}
+
+
+@router.get("/cekAksesLink")
+def cekAksesLink(produkID: str, db: Session = Depends(get_db)):  # noqa: F405
+    return {"data": getAksesLinkByID(db, produkID)}

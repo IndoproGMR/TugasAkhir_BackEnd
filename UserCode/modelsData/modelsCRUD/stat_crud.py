@@ -54,30 +54,30 @@ def dataProduk(db: Session, kodeAkses: str):
             "produk_id": "0",
             "tervalidasi": "0",
             "dataSurvai": "{}",
-        }, 0
+        }, str(0)
 
     index_data, topic_data = data
 
     result = {
-        "thumbnail": index_data.thumbnail,
-        "produk_link": index_data.produk_link,
-        "produk_name": index_data.produk_name,
-        "produk_toko": index_data.produk_toko,
-        "produk_harga": index_data.produk_harga,
-        "produk_rating": index_data.produk_rating,
-        "rekomendasi_text": index_data.rekomendasi_text,
-        "req_update": (
+        "thumbnail": str(index_data.thumbnail),
+        "produk_link": str(index_data.produk_link),
+        "produk_name": str(index_data.produk_name),
+        "produk_toko": str(index_data.produk_toko),
+        "produk_harga": str(index_data.produk_harga),
+        "produk_rating": str(index_data.produk_rating),
+        "rekomendasi_text": str(index_data.rekomendasi_text),
+        "req_update": str(
             index_data.req_update.isoformat() if index_data.req_update else None
         ),
-        "totalRating_valid": topic_data.totalRating_valid,
-        "totalRating_full": topic_data.totalRating_full,
+        "totalRating_valid": str(topic_data.totalRating_valid),
+        "totalRating_full": str(topic_data.totalRating_full),
         "kredibitasProduk": str(index_data.produk_kredibilitas),
-        "produk_id": index_data.produk_id,
-        "tervalidasi": 1 if index_data.produk_status == 7 else 0,
-        "dataSurvai": index_data.dataSurvai,
+        "produk_id": str(index_data.produk_id),
+        "tervalidasi": str(1 if index_data.produk_status == 7 else 0),
+        "dataSurvai": str(index_data.dataSurvai),
     }
 
-    return result, index_data.produk_id
+    return result, str(index_data.produk_id)
 
 
 def dataProduk_review(db: Session, produkId: str):
@@ -139,4 +139,12 @@ def dataReviewByID(db: Session, reviewID: str) -> review_rating.review_table:
         db.query(review_rating.review_table)
         .filter(review_rating.review_table.review_id == reviewID)
         .first()
+    )
+
+
+def getAksesLinkByID(db: Session, produkID: str) -> str | None:
+    return (
+        db.query(review_rating.index_review_table.link_akses)
+        .filter(review_rating.index_review_table.produk_id == produkID)
+        .scalar()
     )
