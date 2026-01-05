@@ -75,3 +75,11 @@ class validasi_Produk(BaseModel):
 class katagori_review(BaseModel):
     id: str
     katagoriCode: str
+
+
+class reviewWDMScema(BaseModel):
+    id: str
+    review_create: int
+    review_tergatagorikan: str
+    user_isAnon: bool
+    review_hasImgVid: bool

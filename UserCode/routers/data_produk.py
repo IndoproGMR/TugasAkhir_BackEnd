@@ -47,8 +47,6 @@ def reviewTerbaru(banyakData: int, db: Session = Depends(get_db)):  # noqa: F405
 
 @router.get("/{kodeAkses}")
 async def Dataproduk(kodeAkses: str, db: Session = Depends(get_db)):  # noqa: F405
-    # debugProses(f"kodeAkses produk: {kodeAkses}")
-
     # key = f"Produk_{kodeAkses}"
 
     # dataCache = await cache_manager.get(key)
@@ -74,17 +72,12 @@ async def Dataproduk(kodeAkses: str, db: Session = Depends(get_db)):  # noqa: F4
 
     return {"data": dataRespon}
 
-    # return {
-    #     "data": {"index": dataIndex, "review": dataReview, "review45": dataReview45}
-    # }
-
 
 @router.post("/update/survai")
 def update_survai(
-    dataInput: stat_review.update_survai_produk, db: Session = Depends(get_db)
+    dataInput: stat_review.update_survai_produk,
+    db: Session = Depends(get_db),  # noqa: F405
 ):  # noqa: F405
-    # debugProses(dataInput)
-
     try:
         review_Prosesing.update_survai(
             db, str(dataInput.dataSurvai), dataInput.produk_id
@@ -93,4 +86,3 @@ def update_survai(
     except Exception as e:
         debugProses(str(e))  # noqa: F405
         return {"status": 0}
-        # raise HTTPException(status_code=404, detail={"status": 0})

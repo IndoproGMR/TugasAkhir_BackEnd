@@ -1,0 +1,19 @@
+{
+  "include": ["UserCode", "APP", "main.py"],
+  "exclude": [
+    "**/node_modules",
+    "**/.git",
+    "**/dist",
+    "**/build",
+    "**/.next",
+    "**/.vite",
+    "**/.turbo",
+    "**/.cache",
+    "**/__pycache__",
+    "**/.venv",
+    "**/venv",
+    "**/tmp",
+    "**/media",
+  ],
+  "typeCheckingMode": "basic",
+}

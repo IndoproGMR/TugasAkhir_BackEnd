@@ -1,9 +1,4 @@
-import re
-import time
-from datetime import datetime
-
-# from fastapi import APIRouter, Depends, HTTPException
-from typing import Any, Dict, List
+from ast import Return
 
 import requests
 from fastapi import Depends
@@ -16,9 +11,9 @@ from UserCode.globalFunction.algoritma_WDM import (
 )
 from UserCode.modelsData.modelsCRUD import katagorireview, review_Prosesing
 
-from .baseRouter import *
+from .baseRouter import *  # noqa: F403
 
-router = APIRouter(
+router = APIRouter(  # noqa: F405
     prefix="/admin/local/prosesing",
     tags=["Steaming"],
 )
@@ -29,20 +24,20 @@ headers = {
 }
 
 
-link_server = GetEnv("link_server").str()
+link_server = GetEnv("link_server").str()  # noqa: F405
 
 
 @router.get("/pingSteamingServer")
 def pingSteamingServer():
     respond = requests.get(f"{link_server}/ping").json()
-    LogProses(f"Server Steaming: {respond.get('status')}")
+    LogProses(f"Server Steaming: {respond.get('status')}")  # noqa: F405
 
     return {"message": str(respond.get("status"))}
 
 
 @router.get("/SteamingReview")
-async def kirim_dan_dapatkan_review_steaming_dari_Server(db: Session = Depends(get_db)):
-    uuid_cache = await cache_manager.get("steamingReview")  # type: ignore
+async def kirim_dan_dapatkan_review_steaming_dari_Server(db: Session = Depends(get_db)):  # noqa: F405
+    uuid_cache = await cache_manager.get("steamingReview")  # noqa: F405  # pyright: ignore[reportGeneralTypeIssues]
 
     # kirim new Task ke SteamingReview
     if uuid_cache is None:
@@ -64,12 +59,12 @@ async def kirim_dan_dapatkan_review_steaming_dari_Server(db: Session = Depends(g
 
             # simpan respone_UUID
             data_UUID = respone_UUID.get("uuid")
-            await cache_manager.add("steamingReview", f"{data_UUID}")  # type: ignore
+            await cache_manager.add("steamingReview", f"{data_UUID}")  # noqa: F405  # pyright: ignore[reportGeneralTypeIssues]
 
             return {"message": f"New Task : {data_UUID}"}
         except Exception as e:
-            debugProses(str(e))
-            raise HTTPException(status_code=500, detail=str(e))
+            debugProses(str(e))  # noqa: F405
+            raise HTTPException(status_code=500, detail=str(e))  # noqa: F405
     # ambil data dari steamingReview
     else:
         try:
@@ -87,7 +82,7 @@ async def kirim_dan_dapatkan_review_steaming_dari_Server(db: Session = Depends(g
                     db, data_review=respon_data
                 )
 
-                await cache_manager.delete("steamingReview")  # type: ignore
+                await cache_manager.delete("steamingReview")  # type: ignore  # noqa: F405
 
                 # respon_pengkatagorian = requests.get(
                 #     f"http://localhost:8000/admin/local/prosesing/katagoriReview",
@@ -106,14 +101,12 @@ async def kirim_dan_dapatkan_review_steaming_dari_Server(db: Session = Depends(g
             else:
                 raise Exception(f"status steaming: {respon_status}")
         except Exception as e:
-            debugProses(str(e))
-            raise HTTPException(status_code=500, detail=str(e))
-
-    return {"message": 0}
+            debugProses(str(e))  # noqa: F405
+            raise HTTPException(status_code=500, detail=str(e))  # noqa: F405
 
 
 @router.get("/katagoriReview")
-async def pengkatagorisasikan_Review(db: Session = Depends(get_db)):
+async def pengkatagorisasikan_Review(db: Session = Depends(get_db)):  # noqa: F405
     # Ambil data review dengan status 1
     data_review = review_Prosesing.review_status_1(db)
 
@@ -132,14 +125,19 @@ async def pengkatagorisasikan_Review(db: Session = Depends(get_db)):
         # print(katagori)
 
         new_remaining = []
-        katagori_code = katagori["katagoriCode"]
-        root_node = katagori["node"]
+        # katagori_code = katagori["katagoriCode"]
+        # root_node = katagori["node"]
+        katagori_code = katagori.katagoriCode
+        root_node = katagori.node
 
         # Proses setiap review dalam kategori saat ini
         for review in remaining_reviews:
             # Lakukan analisis DFS untuk review dan node kategori
+            # result = algoritma_DFS.analyze_review(
+            #     review["msg_steaming"], root_node, katagori["katagoriReview"]
+            # )
             result = algoritma_DFS.analyze_review(
-                review["msg_steaming"], root_node, katagori["katagoriReview"]
+                review["msg_steaming"], root_node, katagori.katagoriReview
             )
 
             if result["Valid path"]:
@@ -181,7 +179,7 @@ async def pengkatagorisasikan_Review(db: Session = Depends(get_db)):
 
 
 @router.post("/Proses_WDM/{tahap}")
-async def ProsesWDM(tahap: int, db: Session = Depends(get_db)):
+async def ProsesWDM(tahap: int, db: Session = Depends(get_db)):  # noqa: F405
     tahap = tahap
 
     if tahap not in [1, 2]:
@@ -193,7 +191,7 @@ async def ProsesWDM(tahap: int, db: Session = Depends(get_db)):
         # hitung skor per Review
         data_review, produk_id = await review_Prosesing.semua_reviewUntukWDM(db, tahap)
 
-        debugProses(f"produk_id: {produk_id}")
+        debugProses(f"produk_id: {produk_id}")  # noqa: F405
 
         # return
         _, data_katagori = katagorireview.semuaKatagori(db)
@@ -214,16 +212,19 @@ async def ProsesWDM(tahap: int, db: Session = Depends(get_db)):
             db, tahap, produk_id, data_bobot_produk, text_rekomendasi
         )
 
-        debugProses(data_bobot_produk)
+        debugProses(data_bobot_produk)  # noqa: F405
         return {"message": "berhasil menyimpan data"}
     except Exception as e:
-        debugProses(e)
+        debugProses(e)  # noqa: F405
         return {"message": "gagal menyimpan data"}
 
 
 @router.post("/Proses_WDM/force/{produk_id}")
-async def ProsesWDMForce(produk_id: str, db: Session = Depends(get_db)):
-    debugProses(f"WDM Force jalan: {produk_id}")
+async def ProsesWDMForce(produk_id: str, db: Session = Depends(get_db)):  # noqa: F405
+    """
+    Proses WDM pada produk dan
+    """
+    debugProses(f"WDM Force jalan: {produk_id}")  # noqa: F405
 
     data_bobot_review = []
 
@@ -252,7 +253,7 @@ async def ProsesWDMForce(produk_id: str, db: Session = Depends(get_db)):
             data_topic, rata2bobot, data_katagori, data_review
         )
 
-        debugProses(
+        debugProses(  # noqa: F405
             f"produk_id: {produk_id}\ndata_bobot_produk: {data_bobot_produk}\ntext_rekomendasi: {text_rekomendasi}"
         )
 
@@ -261,19 +262,57 @@ async def ProsesWDMForce(produk_id: str, db: Session = Depends(get_db)):
             db, produk_id, data_bobot_produk, text_rekomendasi
         )
 
-        # debugProses(data_bobot_produk)
-        # debugProses(text_rekomendasi)
         return {"message": "berhasil menyimpan data"}
     except Exception as e:
-        debugProses(e)
+        debugProses(e)  # noqa: F405
         return {"message": "gagal menyimpan data"}
+
+
+@router.get("/Proses_WDM/force/ALL")
+async def ProsesWDMForceALL(db: Session = Depends(get_db)):  # noqa: F405
+    try:
+        produk_ids = review_Prosesing.getAllForForceWDM(db)
+
+        print(produk_ids)
+
+        if not produk_ids:
+            return {"message": "Tidak ada produk untuk diproses"}
+
+        success = 0
+        failed = []
+
+        for produk_id in produk_ids:
+            try:
+                await ProsesWDMForce(produk_id, db)
+                success += 1
+            except Exception as e:
+                failed.append(
+                    {
+                        "produk_id": produk_id,
+                        "error": str(e),
+                    }
+                )
+
+        return {
+            "message": "Force WDM selesai",
+            "total": len(produk_ids),
+            "success": success,
+            "failed": failed,
+        }
+
+    except Exception as e:
+        return {"error": str(e)}
 
 
 @router.get("/katagoriReview/force/{produk_id}")
 async def pengkatagorisasikan_ReviewForce(
-    produk_id: str, db: Session = Depends(get_db)
+    produk_id: str,
+    db: Session = Depends(get_db),  # noqa: F405
 ):
-    debugProses(f"DFS force jalan: {produk_id}")
+    """
+    Proses katagori Ulang pada review yang balum di validasi
+    """
+    # debugProses(f"DFS force jalan: {produk_id}")  # noqa: F405
     # cek for force harus sudah selesai validasi
     if not review_Prosesing.cek_force(db, produk_id):
         return {"message": "tidak memenuhi Kriteria"}
@@ -283,7 +322,7 @@ async def pengkatagorisasikan_ReviewForce(
     # Ambil data review dengan produk_id
     data_review = review_Prosesing.review_status_all(db, produk_id=produk_id)
 
-    debugProses(data_review)
+    # debugProses(data_review)  # noqa: F405
 
     # return
 
@@ -291,7 +330,9 @@ async def pengkatagorisasikan_ReviewForce(
         db, data_review
     )
 
-    # debugProses(update_data)
+    # debugProses(update_data)  # noqa: F405
+
+    # return
 
     # Update database dengan hasil yang valid
     if update_data:

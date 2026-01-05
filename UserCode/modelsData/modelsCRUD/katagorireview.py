@@ -51,7 +51,7 @@ def semuaKatagori(db: Session):
 
 
 # def semuaNodeKatari(db: Session) -> list[katagoriSchema.rawKatagori]:
-def semuaNodeKatari(db: Session):
+def semuaNodeKatari(db: Session) -> list[katagoriSchema.rawKatagori]:
     data_raw = db.query(katagoriTable.katagoriReview).all()
 
     # lama dan berjalan

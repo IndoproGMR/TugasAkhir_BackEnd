@@ -172,7 +172,9 @@ async def force_bulk_update_kategori(db: Session, update_data: list):
 
 
 # WDM REVIEW
-async def semua_reviewUntukWDM(db: Session, tahap: int):
+async def semua_reviewUntukWDM(
+    db: Session, tahap: int
+) -> tuple[list[stat_review.reviewWDMScema], str]:
     if tahap == 1:
         status_lama_review = tahap_1_review
         status_lama_produk = tahap_1_produk
@@ -206,27 +208,27 @@ async def semua_reviewUntukWDM(db: Session, tahap: int):
     else:
         raise ValueError("data produk tidak ada")
 
-    data = []
+    data: list[stat_review.reviewWDMScema] = []
     if not data_review_raw:
         data.append(
-            {
-                "id": "0",
-                "review_create": 1,
-                "review_tergatagorikan": "Z_Z_0",
-                "user_isAnon": True,
-                "review_hasImgVid": False,
-            }
+            stat_review.reviewWDMScema(
+                id="0",
+                review_create=1,
+                review_tergatagorikan="Z_Z_0",
+                user_isAnon=True,
+                review_hasImgVid=False,
+            )
         )
 
     for isidata in data_review_raw:
         data.append(
-            {
-                "id": isidata.review_id,
-                "review_create": isidata.review_create,
-                "review_tergatagorikan": isidata.review_tergatagorikan,
-                "user_isAnon": isidata.user_isAnon,
-                "review_hasImgVid": isidata.review_hasImgVid,
-            }
+            stat_review.reviewWDMScema(
+                id=str(isidata.review_id),
+                review_create=int(isidata.review_create),  # pyright: ignore[reportArgumentType]
+                review_tergatagorikan=str(isidata.review_tergatagorikan),
+                user_isAnon=bool(isidata.user_isAnon),
+                review_hasImgVid=bool(isidata.review_hasImgVid),
+            )
         )
 
     return data, str(data_produkid.produk_id)
@@ -243,13 +245,24 @@ def cek_force(db: Session, data_produkid: str):
     return data is not None
 
 
+def getAllForForceWDM(db: Session) -> list[str]:
+    data = (
+        db.query(review_rating.index_review_table.produk_id)
+        .filter(review_rating.index_review_table.produk_status.in_([5, 7]))
+        .all()
+    )
+    return [row[0] for row in data]
+
+
 # WDM REVIEW
-async def force_reviewUntukWDM(db: Session, data_produkid: str):
+async def force_reviewUntukWDM(
+    db: Session, data_produkid: str
+) -> list[stat_review.reviewWDMScema]:
     data_review = db.query(review_rating.review_table)
 
     data_review_raw = []
 
-    debugProses(data_produkid)
+    # debugProses(data_produkid)
 
     if data_produkid:
         data_review_raw = data_review.filter(
@@ -261,24 +274,24 @@ async def force_reviewUntukWDM(db: Session, data_produkid: str):
     data = []
     if not data_review_raw:
         data.append(
-            {
-                "id": "0",
-                "review_create": 1,
-                "review_tergatagorikan": "Z_Z_0",
-                "user_isAnon": True,
-                "review_hasImgVid": False,
-            }
+            stat_review.reviewWDMScema(
+                id="0",
+                review_create=1,
+                review_tergatagorikan="Z_Z_0",
+                user_isAnon=True,
+                review_hasImgVid=False,
+            )
         )
 
     for isidata in data_review_raw:
         data.append(
-            {
-                "id": isidata.review_id,
-                "review_create": isidata.review_create,
-                "review_tergatagorikan": isidata.review_tergatagorikan,
-                "user_isAnon": isidata.user_isAnon,
-                "review_hasImgVid": isidata.review_hasImgVid,
-            }
+            stat_review.reviewWDMScema(
+                id=str(isidata.review_id),
+                review_create=int(isidata.review_create),  # pyright: ignore[reportArgumentType]
+                review_tergatagorikan=str(isidata.review_tergatagorikan),
+                user_isAnon=bool(isidata.user_isAnon),
+                review_hasImgVid=bool(isidata.review_hasImgVid),
+            )
         )
 
     return data
@@ -319,7 +332,6 @@ async def update_SkorKredibilitas_Review(db: Session, data: list, tahap: int):
 
 async def force_update_SkorKredibilitas_Review(db: Session, data: list):
     for item in data:
-        print(item)
         review_id = item["id"]
         skor = item["skor"]
 

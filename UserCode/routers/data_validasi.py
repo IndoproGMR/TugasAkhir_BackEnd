@@ -16,7 +16,7 @@ router = APIRouter(  # noqa: F405
 )
 
 
-@router.get("/produkNeedValidasi")
+@router.get("/produkNeedValidasi/produk")
 def produkNeedValidasi(db: Session = Depends(get_db)):  # noqa: F405
     data = review_Prosesing.semua_produkPerluValidasi(db)
     return {"data": data}
@@ -32,19 +32,13 @@ def produkNeedValidasiReview(produk_id: str, db: Session = Depends(get_db)):  # 
 def validasireview(dataInput: validasi_Review, db: Session = Depends(get_db)):  # noqa: F405
     # debugProses(str(dataInput))
 
-    # debugProses(int(dataInput.isSteamingValid))
     # return
     try:
         review_Prosesing.update_validasiReview(db, dataInput)
         return {"status": 1}
-        # data = ""
-        # raise HTTPException(status_code=404, detail={"status": 0})
     except Exception as e:
         debugProses(str(e))  # noqa: F405
         return {"status": 0}
-        # raise HTTPException(status_code=404, detail={"status": 0})
-
-    # return {"message": "hello world"}
 
 
 @router.post("/produk")
@@ -54,18 +48,12 @@ async def validasiproduk(dataInput: validasi_Produk, db: Session = Depends(get_d
     try:
         review_Prosesing.update_validasiProduk(db, dataInput)
 
-        # response = requests.post(
-        #     f"http://localhost:8000/admin/local/prosesing/Proses_WDM/2", timeout=10
-        # )
-        # response.raise_for_status()
-
         await ProsesWDM(2, db)
 
         return {"status": 1}
     except Exception as e:
         debugProses(str(e))  # noqa: F405
         return {"status": 0}
-        # raise HTTPException(status_code=404, detail={"status": 0})
 
     # return {"message": "hello world"}
 
@@ -74,16 +62,12 @@ async def validasiproduk(dataInput: validasi_Produk, db: Session = Depends(get_d
 def fuck_validasireview(dataInput: revalidasi_Review, db: Session = Depends(get_db)):  # noqa: F405
     # debugProses(str(dataInput))
 
-    # debugProses(int(dataInput.isSteamingValid))
     # return
     try:
         review_Prosesing.update_upsValidasiReview(db, dataInput)
         return {"status": 1}
-        # data = ""
-        # raise HTTPException(status_code=404, detail={"status": 0})
     except Exception as e:
         debugProses(str(e))  # noqa: F405
         return {"status": 0}
-        # raise HTTPException(status_code=404, detail={"status": 0})
 
     # return {"message": "hello world"}
