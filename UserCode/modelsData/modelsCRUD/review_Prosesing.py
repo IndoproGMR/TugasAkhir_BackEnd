@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from UserCode.modelsData.modelsSchemas import stat_review
 from UserCode.modelsData.modelsSchemas.skemaDFS import rawReview
 from UserCode.modelsData.modelsTable import review_rating
+from UserCode.modelsData.modelsTable.dataSurvai import WDMSurvai
 
 # status tahapan
 tahap_1_produk = 4
@@ -471,7 +472,7 @@ def semua_produkPerluValidasi(db: Session):
     return data
 
 
-def semua_reviewPerProduk(db: Session, produk_id: str):
+def semua_reviewPerProdukbyProdukID(db: Session, produk_id: str):
     data_produk = (
         db.query(review_rating.index_review_table)
         .filter(
@@ -526,7 +527,7 @@ def semua_reviewPerProduk(db: Session, produk_id: str):
     return data
 
 
-def semuaReviewPerProduk(db: Session, banyakProduk: int):
+def semua_reviewPerProduk(db: Session, banyakProduk: int):
     data_produk = (
         db.query(review_rating.index_review_table)
         .filter(review_rating.index_review_table.produk_status == 5)
@@ -664,6 +665,39 @@ def update_survai(db: Session, dataInput: str, produk_id: str):
             review_rating.index_review_table.produk_id == produk_id
         ).update({"dataSurvai": str(dataInput)})
         db.commit()
+    except Exception as e:
+        db.rollback()
+        raise e
+
+
+def semua_survaiProduk(db: Session) -> list[review_rating.index_review_table]:
+    return (
+        db.query(review_rating.index_review_table)
+        .filter(review_rating.index_review_table.dataSurvai != "{}")
+        .all()
+    )
+
+
+def getNewWDMEvaluasiSurvai(db: Session) -> WDMSurvai | None:
+    return db.query(WDMSurvai).order_by(WDMSurvai.id.desc()).first()
+
+
+def setNewWDMEvaluasiSurvai(db: Session, dataSurvai: str) -> WDMSurvai:
+    try:
+        # ambil versi terakhir (opsional, untuk lastVersion)
+        last_wdm = db.query(WDMSurvai).order_by(WDMSurvai.id.desc()).first()
+
+        new_wdm = WDMSurvai(
+            dataSurvai=str(dataSurvai),
+            lastVersion=str(last_wdm.dataSurvai) if last_wdm else "{}",
+        )
+
+        db.add(new_wdm)
+        db.commit()
+        db.refresh(new_wdm)
+
+        return new_wdm
+
     except Exception as e:
         db.rollback()
         raise e

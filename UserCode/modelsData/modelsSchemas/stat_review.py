@@ -63,9 +63,12 @@ class revalidasi_Review(BaseModel):
     klasifikasi_code: str
 
 
-class update_survai_produk(BaseModel):
-    produk_id: str
+class DataSurvai(BaseModel):
     dataSurvai: str
+
+
+class update_survai_produk(DataSurvai):
+    produk_id: str
 
 
 class validasi_Produk(BaseModel):

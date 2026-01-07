@@ -24,7 +24,7 @@ def produkNeedValidasi(db: Session = Depends(get_db)):  # noqa: F405
 
 @router.get("/produkNeedValidasi/review")
 def produkNeedValidasiReview(produk_id: str, db: Session = Depends(get_db)):  # noqa: F405
-    data = review_Prosesing.semua_reviewPerProduk(db, produk_id)
+    data = review_Prosesing.semua_reviewPerProdukbyProdukID(db, produk_id)
     return {"data": data}
 
 

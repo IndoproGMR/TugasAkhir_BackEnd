@@ -2,6 +2,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 from UserCode.modelsData.modelsCRUD import review_Prosesing, stat_crud
 from UserCode.modelsData.modelsSchemas import stat_review
+from UserCode.modelsData.modelsTable.review_rating import index_review_table
 
 from .baseRouter import *  # noqa: F403
 
@@ -13,7 +14,7 @@ router = APIRouter(  # noqa: F405
 
 @router.get("/perProduk/{banyakData}")
 def reviewPerProduk(banyakData: int, db: Session = Depends(get_db)):  # noqa: F405
-    return {"data": review_Prosesing.semuaReviewPerProduk(db, banyakData)}
+    return {"data": review_Prosesing.semua_reviewPerProduk(db, banyakData)}
 
 
 @router.get("/latest/{banyakData}")
@@ -73,6 +74,12 @@ async def Dataproduk(kodeAkses: str, db: Session = Depends(get_db)):  # noqa: F4
     return {"data": dataRespon}
 
 
+@router.get("/semua/survai")
+def getSurvai(db: Session = Depends(get_db)):  # noqa: F405
+    rawdata: list[index_review_table] = review_Prosesing.semua_survaiProduk(db)
+    return {"count": len(rawdata), "data": rawdata}
+
+
 @router.post("/update/survai")
 def update_survai(
     dataInput: stat_review.update_survai_produk,
@@ -86,3 +93,16 @@ def update_survai(
     except Exception as e:
         debugProses(str(e))  # noqa: F405
         return {"status": 0}
+
+
+@router.get("/SurvaiEvaluasi/new")
+def getevaluasSurvai(db: Session = Depends(get_db)):  # noqa: F405
+    return review_Prosesing.getNewWDMEvaluasiSurvai(db)
+
+
+@router.post("/SurvaiEvaluasi/new")
+def saveevaluasiSurvai(
+    dataSurvaiInput: stat_review.DataSurvai,
+    db: Session = Depends(get_db),  # noqa: F405
+):
+    return review_Prosesing.setNewWDMEvaluasiSurvai(db, dataSurvaiInput.dataSurvai)
