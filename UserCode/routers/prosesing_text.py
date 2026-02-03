@@ -1,7 +1,6 @@
-from ast import Return
-
 import requests
-from fastapi import Depends
+from APP.config.log import LogProses, debugProses
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from UserCode.globalFunction import algoritma_DFS
 from UserCode.globalFunction.algoritma_WDM import (
@@ -11,7 +10,7 @@ from UserCode.globalFunction.algoritma_WDM import (
 )
 from UserCode.modelsData.modelsCRUD import katagorireview, review_Prosesing
 
-from .baseRouter import *  # noqa: F403
+from .baseRouter import cache_manager, get_db
 
 router = APIRouter(  # noqa: F405
     prefix="/admin/local/prosesing",
@@ -24,18 +23,38 @@ headers = {
 }
 
 
-link_server = GetEnv("link_server").str()  # noqa: F405
+# link_server = GetEnv("link_server").str()  # noqa: F405
+# link_server
+
+cachekey = "link_server"
 
 
-@router.get("/pingSteamingServer")
-def pingSteamingServer():
-    respond = requests.get(f"{link_server}/ping").json()
-    LogProses(f"Server Steaming: {respond.get('status')}")  # noqa: F405
-
-    return {"message": str(respond.get("status"))}
+async def setinitulr():
+    await cache_manager.add(cachekey, "kosong")  # pyright: ignore[reportGeneralTypeIssues]
 
 
-@router.get("/SteamingReview")
+@router.get("/pingStemmingServer")
+async def pingSteamingServer(seturl: str | None = None):
+    if seturl:
+        await cache_manager.add(cachekey, seturl)  # pyright: ignore[reportGeneralTypeIssues]
+
+    debugProses(await cache_manager.get(cachekey))  # pyright: ignore[reportGeneralTypeIssues]
+    # respond = requests.get(f"{link_server}/ping").json()
+    # return {"test": respond}
+    # return
+    try:
+        respond = requests.get(f"{str(await cache_manager.get(cachekey))}/ping").json()  # pyright: ignore[reportGeneralTypeIssues]
+        LogProses(f"Server Steaming: {respond.get('status')}")  # noqa: F405
+        return {"message": str(respond.get("status"))}
+    except Exception as e:
+        LogProses(f"error dalam ping: {e}")  # noqa: F405
+        return {"message": f"ping gagal:{e}"}
+        # return {"message": str(respond.get("status"))}
+
+    # LogProses(f"Server Steaming: {respond.get('status')}")  # noqa: F405
+
+
+@router.get("/StemmingReview")
 async def kirim_dan_dapatkan_review_steaming_dari_Server(db: Session = Depends(get_db)):  # noqa: F405
     uuid_cache = await cache_manager.get("steamingReview")  # noqa: F405  # pyright: ignore[reportGeneralTypeIssues]
 
@@ -54,24 +73,31 @@ async def kirim_dan_dapatkan_review_steaming_dari_Server(db: Session = Depends(g
 
             # kirim review ke server steaming
             respone_UUID = requests.post(
-                f"{link_server}/paraphrase", json=reviews_0, headers=headers
+                f"{await cache_manager.get(cachekey)}/paraphrase",  # pyright: ignore[reportGeneralTypeIssues]
+                json=reviews_0,
+                headers=headers,
             ).json()
 
             # simpan respone_UUID
             data_UUID = respone_UUID.get("uuid")
-            await cache_manager.add("steamingReview", f"{data_UUID}")  # noqa: F405  # pyright: ignore[reportGeneralTypeIssues]
+            await cache_manager.add("steamingReview", f"{data_UUID}", ttl=600)  # noqa: F405  # pyright: ignore[reportGeneralTypeIssues]
 
             return {"message": f"New Task : {data_UUID}"}
         except Exception as e:
             debugProses(str(e))  # noqa: F405
-            raise HTTPException(status_code=500, detail=str(e))  # noqa: F405
+            # return HTTPException(status_code=500, detail=str(e))  # noqa: F405, F821
+            raise HTTPException(status_code=500, detail=str(e))  # noqa: F405, F821
     # ambil data dari steamingReview
     else:
         try:
             # panggil last task mengunakan uuid di cache
             respone_steaming = requests.get(
-                f"{link_server}/status/{uuid_cache}", headers=headers
+                f"{await cache_manager.get(cachekey)}/status/{uuid_cache}",  # pyright: ignore[reportGeneralTypeIssues]
+                headers=headers,
             ).json()
+
+            LogProses(respone_steaming)
+
             # ubah data
             respon_status = respone_steaming["status"]
             respon_data = respone_steaming["data"]
@@ -102,7 +128,7 @@ async def kirim_dan_dapatkan_review_steaming_dari_Server(db: Session = Depends(g
                 raise Exception(f"status steaming: {respon_status}")
         except Exception as e:
             debugProses(str(e))  # noqa: F405
-            raise HTTPException(status_code=500, detail=str(e))  # noqa: F405
+            raise HTTPException(status_code=500, detail=str(e))  # noqa: F405, F821
 
 
 @router.get("/katagoriReview")

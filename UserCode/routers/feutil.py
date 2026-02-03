@@ -5,11 +5,10 @@ from urllib.parse import urlparse, urlunparse
 
 import httpx
 from fastapi import Depends, HTTPException, WebSocket
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from UserCode.globalFunction import algoritma_DFS
 from UserCode.modelsData.modelsCRUD.stat_crud import getAksesLinkByID
-from UserCode.modelsData.modelsSchemas import feutil
+from UserCode.modelsData.modelsSchemas import feutil as feutilScema
 
 # from requests import auth
 from UserCode.modelsData.modelsSchemas.skemaDFS import rawReview
@@ -55,7 +54,7 @@ async def websocket_endpoint(websocket: WebSocket):
 
             try:
                 # Validasi input JSON dengan Pydantic
-                chat_data = feutil.chat(**json.loads(data))
+                chat_data = feutilScema.chat(**json.loads(data))
                 await broadcast(f"{chat_data.nama}: {chat_data.message}")
 
             except json.JSONDecodeError:
@@ -63,6 +62,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 await broadcast(f"Anon: {data}")
 
             except Exception as e:
+                await broadcast("System: error dalam memproses Text")
                 print(f"Message handling error: {e}")
 
     except Exception as e:
@@ -73,10 +73,6 @@ async def websocket_endpoint(websocket: WebSocket):
             active_connections.remove(websocket)
         # await broadcast(f"seseorang disconnected")
         print("Connection closed")
-
-
-class ResolveIn(BaseModel):
-    url: str
 
 
 def normalize_url(u: str) -> str:
@@ -108,7 +104,7 @@ async def getTokopediaRedirect(url: str) -> str:
 
 
 @router.post("/proxy")
-async def resolve_url(payload: ResolveIn):
+async def resolve_url(payload: feutilScema.ResolveIn):
     url = payload.url.strip()
 
     # ------- 1. Validasi domain Tokopedia -------
@@ -143,13 +139,8 @@ async def resolve_url(payload: ResolveIn):
     return {"final": final}
 
 
-class CekDFS(BaseModel):
-    id: str
-    msg_steaming: str
-
-
 @router.post("/cekDFS")
-def cekDFS(payload: CekDFS, db: Session = Depends(get_db)):  # noqa: F405
+def cekDFS(payload: feutilScema.CekDFS, db: Session = Depends(get_db)):  # noqa: F405
     # data = []
     # data.append({"id": payload.id, "msg_steaming": payload.msg_steaming})
 

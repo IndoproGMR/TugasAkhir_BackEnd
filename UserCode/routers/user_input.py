@@ -9,18 +9,18 @@ from UserCode.modelsData.modelsCRUD import dariUser
 from UserCode.modelsData.modelsSchemas import new_input
 from UserCode.modelsData.modelsTable import review_rating
 
-from .baseRouter import *  # type: ignore[assignment]
+from .baseRouter import *  # type: ignore[assignment]  # noqa: F403
 
-review_rating.Base.metadata.create_all(bind=engine)
+review_rating.Base.metadata.create_all(bind=engine)  # noqa: F405
 
-router = APIRouter(
+router = APIRouter(  # noqa: F405
     prefix="/api/v1",
     tags=["User input"],
 )
 
 
 @router.post("/new_link")
-def new_link(dataInput: new_input.dariUser, db: Session = Depends(get_db)):
+def new_link(dataInput: new_input.dariUser, db: Session = Depends(get_db)):  # noqa: F405
     # Regex untuk memvalidasi link produk Tokopedia
     # Format: https://www.tokopedia.com/nama_toko/nama_barang
     pattern = re.compile(
@@ -48,7 +48,7 @@ def new_link(dataInput: new_input.dariUser, db: Session = Depends(get_db)):
 
 
 @router.post("/local/cekIndex")
-def cekIndex_local(db: Session = Depends(get_db)):
+def cekIndex_local(db: Session = Depends(get_db)):  # noqa: F405
     try:
         data = dariUser.cekIndex(db, 0)
         if not data:
@@ -74,7 +74,7 @@ def cekIndex_local(db: Session = Depends(get_db)):
 
 
 @router.post("/local/cekTopic")
-def cekTopic_local(db: Session = Depends(get_db)):
+def cekTopic_local(db: Session = Depends(get_db)):  # noqa: F405
     try:
         data = dariUser.cekIndex(db, 1)
         if not data:
@@ -103,7 +103,7 @@ def cekTopic_local(db: Session = Depends(get_db)):
 
 
 @router.post("/local/cekReview_123")
-def cekReview_local(db: Session = Depends(get_db)):
+def cekReview_local(db: Session = Depends(get_db)):  # noqa: F405
     try:
         data = dariUser.cekIndex(db, 2)
         if not data:
@@ -140,7 +140,7 @@ def cekReview_local(db: Session = Depends(get_db)):
 
 
 @router.post("/local/cekReview_45")
-def cekReview_local_45(db: Session = Depends(get_db)):
+def cekReview_local_45(db: Session = Depends(get_db)):  # noqa: F405
     try:
         data = dariUser.cekIndex(db, 3)
         if not data:
@@ -173,7 +173,7 @@ def cekReview_local_45(db: Session = Depends(get_db)):
 
 
 @router.post("/new_survai")
-def new_survai(data: new_input.inToDataSurvai, db: Session = Depends(get_db)):
+def new_survai(data: new_input.inToDataSurvai, db: Session = Depends(get_db)):  # noqa: F405
     try:
         dariUser.simpanSurvai(db, data)
 
@@ -184,70 +184,79 @@ def new_survai(data: new_input.inToDataSurvai, db: Session = Depends(get_db)):
 
 
 @router.get("/datasurvai/{visitorID}")
-def datasurvai(visitorID: str, db: Session = Depends(get_db)):
+def datasurvai(visitorID: str, db: Session = Depends(get_db)):  # noqa: F405
     return {"data": dariUser.dataSurvaiByVisitor(db, visitorID)}
 
 
-link_utama = "http://localhost:8000/api/v1/local"
-
-
-@router.get("/local/ScrapingReview")
-def ScrapingReview():
+@router.get("/local/ScrapingProduk")
+def ScrapingReview(db: Session = Depends(get_db)):  # noqa: F405
     try:
-        req_CekIndex()
-    except Exception as e:
-        LogProses("error saat req Data")
-        # LogProses(f"Error saat mengakses {url}: {e}")
+        # cek Index
+        respond_index = cekIndex_local(db)
+        LogProses(str(respond_index))
+        if respond_index.get("message") != 0:
+            return {"message": "cek Index Done"}
 
+        # cek Topic
+        respond_topic = cekTopic_local(db)
+        LogProses(str(respond_topic))
+        if respond_topic.get("message") != 0:
+            return {"message": "cek Topic Done"}
 
-def safe_post(url):
-    try:
-        response = requests.post(f"{link_utama}/{url}", timeout=10)
-        response.raise_for_status()
-        return response.json()
+        # cek review 123
+        respond_review123 = cekReview_local(db)
+        LogProses(str(respond_review123))
+        if respond_review123.get("message") != 0:
+            return {"message": "cek review 123 Done"}
+        # cek review 45
+        respond_review45 = cekReview_local_45(db)
+        LogProses(str(respond_review45))
+        if respond_review45.get("message") != 0:
+            return {"message": "cek review 45 Done"}
+
+        return {"message": "tidak ada Produk yang perlu di scraping"}
+
+        # datarespond = req_CekIndex(db)
+        # return {"message": datarespond}
     except Exception as e:
-        LogProses(f"Error saat mengakses {url}: {e}")
-        # return {"message": -1}
+        LogProses(f"error saat req Data: {e}")
+        return {"message": f"gagal dalam Scraping {e}"}
 
 
 # setiap 1 menit sekali
-def req_CekIndex():
-    respond = safe_post("cekIndex")
-    if respond.get("message") == 0:  # type: ignore
-        req_CekTopic()
+# def req_CekIndex(db: Session = Depends(get_db)):
+#     respond = cekIndex_local(db)
+#     if respond.get("message") == 0:  # type: ignore
+#         req_CekTopic(db)
 
-    # respond = requests.post(f"{link_utama}/cekIndex").json()
-    # {"message":0}
-    # bila respond 0 maka akan lanjut ke cekTopic
-    LogProses(str(respond))
+#     # bila respond 0 maka akan lanjut ke cekTopic
+#     LogProses(str(respond))
+#     return respond
 
 
 # setelah req_CekIndex 1 menit kemudian menjalankan cek topic
-def req_CekTopic():
-    respond = safe_post("cekTopic")
-    if respond.get("message") == 0:  # type: ignore
-        req_CekReview_123()
+# def req_CekTopic(db: Session = Depends(get_db)):
+#     respond = cekTopic_local(db)
+#     if respond.get("message") == 0:  # type: ignore
+#         req_CekReview_123(db)
 
-    # respond = requests.post(f"{link_utama}/cekTopic").json()
-    # {"message":0}
-    # bila respond 0 maka akan lanjut ke cekReview_123
-    LogProses(str(respond))
-
-
-def req_CekReview_123():
-    respond = safe_post("cekReview_123")
-    if respond.get("message") == 0:  # type: ignore
-        req_CekReview_45()
-
-    # respond = requests.post(f"{link_utama}/cekReview_123").json()
-    # {"message":0}
-    # bila respond 0 maka akan lanjut ke cekReview_45
-    LogProses(str(respond))
+#     # bila respond 0 maka akan lanjut ke cekReview_123
+#     LogProses(str(respond))
+#     return respond
 
 
-def req_CekReview_45():
-    respond = safe_post("cekReview_45")
-    # req_CekSteaming()
+# def req_CekReview_123(db: Session = Depends(get_db)):
+#     respond = cekReview_local(db)
+#     if respond.get("message") == 0:  # type: ignore
+#         req_CekReview_45(db)
 
-    # respond = requests.post(f"{link_utama}/cekReview_45").json()
-    LogProses(str(respond))
+#     # bila respond 0 maka akan lanjut ke cekReview_45
+#     LogProses(str(respond))
+#     return respond
+
+
+# def req_CekReview_45(db: Session = Depends(get_db)):
+#     respond = cekReview_local_45(db)
+
+#     LogProses(str(respond))
+#     return respond

@@ -26,7 +26,7 @@ def reviewTerbaru(banyakData: int, db: Session = Depends(get_db)):  # noqa: F405
         # debugProses(f"data Item: {item.link_akses}")
         review = stat_review.produk_componnet(
             link_akses=str(item.link_akses),
-            thumbnail="http://localhost:8000/asset/img/test_img.png",
+            thumbnail="https://apiba.indoprogmr.my.id/asset/img/test_img.png",
             # thumbnail=item.thumbnail or "http://localhost:8000/asset/img/test_img.png",
             produk_link=item.produk_link or str("sedang dalam proses"),  # pyright: ignore[reportArgumentType]
             produk_name=item.produk_name or str("sedang dalam proses"),  # pyright: ignore[reportArgumentType]

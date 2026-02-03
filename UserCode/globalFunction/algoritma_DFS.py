@@ -1,6 +1,7 @@
 import re
 import time
 
+from APP.config.log import LogProses, debugProses  # noqa: F401
 from sqlalchemy.orm import Session
 from UserCode.modelsData.modelsCRUD import katagorireview
 from UserCode.modelsData.modelsSchemas.skemaDFS import hasilDFS, rawReview
@@ -15,13 +16,18 @@ def stem_word(word):
 
 
 def analyze_review(review_text, node_data, katagori):
+    # debugProses(katagori)
+    # debugProses(review_text)
+
     words = [stem_word(word) for word in re.findall(r"\w+", review_text.lower())]
-    limit_word = node_data.get("$$LIMITWORD$$", 5)
+    limit_word = node_data.get("$$LIMITWORD$$", 6)
+    # debugProses(limit_word)
     windows = (
         [words[i : i + limit_word] for i in range(len(words) - limit_word + 1)]
         if len(words) >= limit_word
         else [words]
     )
+    # print(windows)
 
     all_nodes = [
         key
@@ -43,6 +49,8 @@ def analyze_review(review_text, node_data, katagori):
 
 
 def find_nodes_in_window(window, all_nodes):
+    # debugProses(all_nodes)
+    # logProcesses(window)
     nodes = []
     max_length = max(len(node.split()) for node in all_nodes) if all_nodes else 1
     for i in range(len(window)):
@@ -50,8 +58,10 @@ def find_nodes_in_window(window, all_nodes):
             if i + l > len(window):
                 continue
             candidate = " ".join(window[i : i + l])
+            # print("in window:", candidate)
             if candidate in all_nodes:
                 nodes.append((candidate, i, i + l - 1))
+    # print("Nodes In Window:", nodes)
     return nodes
 
 

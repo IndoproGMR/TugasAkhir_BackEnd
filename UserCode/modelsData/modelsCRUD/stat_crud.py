@@ -14,11 +14,72 @@ def latest_reviews(db: Session, jumlah: int = 10):
     return data
 
 
-def count_Produk_total(db: Session):
-    return db.query(review_rating.index_review_table).count()
+def count_total(db: Session) -> tuple[int, int]:
+    review = db.query(review_rating.review_table).count()
+    produk = db.query(review_rating.index_review_table).count()
+    return review, produk
 
 
-def count_Produk_Done(db: Session):
+def count_Done(db: Session) -> tuple[tuple[int, int], int]:
+    reviewOProduk = (
+        db.query(review_rating.review_table)
+        .filter(review_rating.review_table.review_status == 4)
+        .count()
+    )
+    reviewWProduk = (
+        db.query(review_rating.review_table)
+        .filter(review_rating.review_table.review_status == 5)
+        .count()
+    )
+    produk = (
+        db.query(review_rating.index_review_table)
+        .filter(review_rating.index_review_table.produk_status == 7)
+        .count()
+    )
+
+    return (reviewWProduk, reviewOProduk), produk
+
+
+def count_Produk_NeedScraping(db: Session):
+    return (
+        db.query(review_rating.index_review_table)
+        .filter(review_rating.index_review_table.produk_status.in_([0, 1, 2, 3]))
+        .count()
+    )
+
+
+def count_review_NeedStemming(db: Session):
+    return (
+        db.query(review_rating.review_table)
+        .filter(review_rating.review_table.review_status == 0)
+        .count()
+    )
+
+
+def count_review_NeedValidasi(db: Session):
+    return (
+        db.query(review_rating.review_table)
+        .filter(review_rating.review_table.review_status == 3)
+        .count()
+    )
+
+
+def count_NeedValidasi(db: Session) -> tuple[int, int]:
+    review = (
+        db.query(review_rating.review_table)
+        .filter(review_rating.review_table.review_status == 3)
+        .count()
+    )
+    produk = (
+        db.query(review_rating.index_review_table)
+        .filter(review_rating.index_review_table.produk_status == 5)
+        .count()
+    )
+
+    return review, produk
+
+
+def count_NeedHitungWDM(db: Session):
     return (
         db.query(review_rating.index_review_table)
         .filter(review_rating.index_review_table.produk_status == 4)
@@ -40,6 +101,7 @@ def dataProduk(db: Session, kodeAkses: str):
 
     if data is None:
         return {
+            "link_akses": "-",
             "thumbnail": "http://localhost:8000/asset/img/test_img.png",
             "produk_link": "#",
             "produk_name": "-",
@@ -59,6 +121,7 @@ def dataProduk(db: Session, kodeAkses: str):
     index_data, topic_data = data
 
     result = {
+        "link_akses": str(index_data.link_akses),
         "thumbnail": str(index_data.thumbnail),
         "produk_link": str(index_data.produk_link),
         "produk_name": str(index_data.produk_name),
@@ -128,6 +191,7 @@ def dataProduk_review45(db: Session, produkId: str):
                 "user_isAnon": str(item.user_isAnon),  # True/False jadi "True"/"False"
                 "user_fullName": str(item.user_fullName or ""),
                 "review_create": str(item.review_create),  # Jika timestamp (int)
+                "review_id": str(item.review_id),
             }
         )
 

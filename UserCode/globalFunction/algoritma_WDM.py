@@ -30,14 +30,14 @@ def get_rekomendasi_text(score: float, no_Reviews: bool) -> str:
             "Masih bisa dipilih jika sesuai kebutuhan, namun sebaiknya bandingkan dengan produk lain."
         )
 
-    elif 25.0 <= score <= 47.0:
+    elif 28.0 <= score <= 47.0:
         return (
             "Disarankan dengan Catatan.<>"
             "Secara umum produk ini memiliki kualitas yang cukup baik. "
             "Namun, terdapat beberapa hal yang perlu diperhatikan sebelum memutuskan membeli."
         )
 
-    elif 12.0 <= score <= 25.0:
+    elif 12.0 <= score <= 28.0:
         return (
             "Direkomendasikan.<>"
             "Produk ini mendapatkan penilaian yang baik dari pembeli. "
@@ -73,17 +73,21 @@ def get_katagori_domain(data_review: list[reviewWDMScema], data_katagori) -> str
     # =====================
     # 📘 Ambil deskripsi kategori dari data_katagori
     # =====================
-    deskripsi_kategori = []
+    deskripsi_kategori: list[str] = []
+    masukKekatagori: list[str] = []
     for kat_code in kategori_teratas:
         for item in data_katagori:
             if item["code"] == kat_code:
                 deskripsi_kategori.append(item.get("diskripsi"))
+                masukKekatagori.append(kat_code)
                 break
 
     debugProses(deskripsi_kategori, "deskripsi_kategori")
     # Gabungkan deskripsi (jika ada)
     if deskripsi_kategori:
-        text_kategori = str(f"Kategori dominan: {', '.join(deskripsi_kategori)}")
+        text_kategori = str(
+            f"Kategori dominan: {', '.join(deskripsi_kategori)}<>Link:({','.join(masukKekatagori)})"
+        )
     else:
         text_kategori = str("Belum ada kategori dominan yang terdeteksi.")
 

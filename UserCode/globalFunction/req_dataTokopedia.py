@@ -110,6 +110,8 @@ def requests_ReviewBarang(id_produk: str, totalReviews: int = 50):
         json=json_data,
     ).json()
 
+    LogProses(response)
+
     return ReviewBarangReq(response, id_produk)
 
 
@@ -136,5 +138,7 @@ def requests_ReviewBarang_temp(id_produk: str, totalReviews: int = 50):
         headers=__getHeadersData(),
         json=json_data,
     ).json()
+
+    LogProses(response)
 
     return ReviewBarangReq(response, id_produk)

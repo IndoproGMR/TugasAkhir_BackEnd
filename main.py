@@ -93,8 +93,12 @@ app.mount("/asset/img", StaticFiles(directory="UserCode/assets/img"), name="img"
 
 origins = [
     "http://localhost:5173",
+    "http://localhost:3000",
     "https://www.indoprogmr.my.id",
+    "https://webdev.indoprogmr.my.id",
     "https://apiba.indoprogmr.my.id",
+    "https://tugasakhir-frontend.pages.dev",
+    "c989e9f7-ecab-403e-a1be-1d928b51026e.cfargotunnel.com"
 ]
 
 
